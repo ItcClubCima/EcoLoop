@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoLoop · InnovaTecNM 2026 — Repositorio de Evidencias</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%231A4731'/%3E%3Cpath d='M16 6C10.5 6 6 10.5 6 16s4.5 10 10 10 10-4.5 10-10S21.5 6 16 6zm0 2c1.8 0 3.4.6 4.8 1.6L10.6 19.8C9.2 18.2 8.4 16.2 8.4 14c0-4.2 3.4-6 7.6-6zm0 16c-1.8 0-3.4-.6-4.8-1.6l10.2-10.2c1.4 1.6 2.2 3.6 2.2 5.8 0 4.2-3.4 6-7.6 6z' fill='%2352B788' opacity='.9'/%3E%3Cpath d='M14 11l4 5-4 5' stroke='%2395D5B2' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #ffffff;
+            color: #111827;
+        }
+
+        .modal-fade {
+            transition: opacity 0.3s ease;
+        }
+
+        /* ═══════════════════════════════════════════════════════
+           FULL RESPONSIVE CSS — ALL DEVICES
+           ═══════════════════════════════════════════════════════ */
+
+        /* ── Safe-area insets for iPhones with notch / Dynamic Island ── */
+        @supports (padding: env(safe-area-inset-top)) {
+            header {
+                padding-top: calc(6rem + env(safe-area-inset-top));
+            }
+            footer {
+                padding-bottom: calc(2rem + env(safe-area-inset-bottom));
+            }
+            #visor-modal > div:first-child {
+                padding-top: calc(1.5rem + env(safe-area-inset-top));
+                padding-left: calc(1.5rem + env(safe-area-inset-left));
+                padding-right: calc(1.5rem + env(safe-area-inset-right));
+            }
+            #visor-modal > div:last-child {
+                padding-left: calc(1rem + env(safe-area-inset-left));
+                padding-right: calc(1rem + env(safe-area-inset-right));
+                padding-bottom: calc(1rem + env(safe-area-inset-bottom));
+            }
+        }
+
+        /* ── Reduce motion for accessibility ── */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        /* ── Touch devices: larger tap targets ── */
+        @media (hover: none) and (pointer: coarse) {
+            #lista-evidencias li {
+                min-height: 56px;
+                padding-top: 16px;
+                padding-bottom: 16px;
+            }
+            #visor-modal button,
+            #visor-modal a {
+                min-height: 44px;
+                min-width: 44px;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+            }
+        }
+
+        /* ═══════════════════════════════════════
+           TABLET PORTRAIT & BELOW  (≤768px)
+           ═══════════════════════════════════════ */
+        @media (max-width: 768px) {
+            header {
+                padding-top: 4rem;
+                padding-bottom: 2rem;
+            }
+            header h1 {
+                font-size: 2rem;
+            }
+            /* Modal header: stack on mobile */
+            #visor-modal > div:first-child {
+                padding: 1rem 1rem 0.75rem;
+                flex-wrap: wrap;
+                gap: 8px;
+            }
+            #visor-modal > div:first-child h3 {
+                font-size: 0.9rem;
+                flex: 1;
+                min-width: 0;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+            /* Modal content area */
+            #visor-modal > div:last-child {
+                padding: 0.5rem;
+            }
+        }
+
+        /* ═══════════════════════════════════════
+           LARGE PHONE  (≤600px)
+           ═══════════════════════════════════════ */
+        @media (max-width: 600px) {
+            header {
+                padding-top: 3rem;
+                padding-bottom: 1.5rem;
+            }
+            header h1 {
+                font-size: 1.75rem;
+                letter-spacing: -0.02em;
+            }
+            header p {
+                font-size: 0.65rem;
+                letter-spacing: 0.12em;
+            }
+            header span {
+                font-size: 0.75rem;
+                padding: 2px 8px;
+            }
+            main {
+                padding-left: 1rem;
+                padding-right: 1rem;
+            }
+            #lista-evidencias li {
+                padding-top: 14px;
+                padding-bottom: 14px;
+            }
+            #lista-evidencias li span {
+                font-size: 0.875rem;
+            }
+        }
+
+        /* ═══════════════════════════════════════
+           STANDARD PHONE / iPHONE  (≤480px)
+           ═══════════════════════════════════════ */
+        @media (max-width: 480px) {
+            header {
+                padding-top: 2.5rem;
+                padding-bottom: 1.25rem;
+            }
+            header h1 {
+                font-size: 1.5rem;
+            }
+            /* Modal: full-width no border radius on small phones */
+            #visor-modal > div:first-child {
+                padding: 0.75rem;
+            }
+            #visor-modal > div:first-child h3 {
+                font-size: 0.8rem;
+            }
+            #visor-modal .text-sm {
+                font-size: 0.7rem;
+            }
+            footer {
+                padding: 1.25rem 0.5rem;
+            }
+            footer p {
+                font-size: 0.65rem;
+            }
+        }
+
+        /* ═══════════════════════════════════════
+           TINY PHONE  (< 375px)
+           iPhone SE 1st gen, Galaxy Fold folded
+           ═══════════════════════════════════════ */
+        @media (max-width: 374px) {
+            header {
+                padding-top: 2rem;
+                padding-bottom: 1rem;
+            }
+            header h1 {
+                font-size: 1.3rem;
+            }
+            header p {
+                font-size: 0.6rem;
+            }
+            header span {
+                font-size: 0.65rem;
+            }
+            main {
+                padding-left: 0.75rem;
+                padding-right: 0.75rem;
+            }
+            #lista-evidencias li {
+                margin-left: -0.5rem;
+                margin-right: -0.5rem;
+                padding-left: 0.5rem;
+                padding-right: 0.5rem;
+            }
+        }
+
+        /* ═══════════════════════════════════════
+           LANDSCAPE PHONE  (short height)
+           ═══════════════════════════════════════ */
+        @media (max-height: 500px) and (orientation: landscape) {
+            header {
+                padding-top: 1.5rem;
+                padding-bottom: 0.75rem;
+            }
+            header h1 {
+                font-size: 1.5rem;
+                margin-bottom: 0.25rem;
+            }
+            header p {
+                margin-bottom: 0.25rem;
+            }
+            main {
+                padding-bottom: 2rem;
+            }
+            /* Modal compact in landscape */
+            #visor-modal > div:first-child {
+                padding: 0.5rem 1rem;
+            }
+            footer {
+                padding: 0.5rem;
+            }
+        }
+
+        /* ═══════════════════════════════════════
+           LARGE DESKTOP  (> 1400px)
+           ═══════════════════════════════════════ */
+        @media (min-width: 1401px) {
+            header h1 {
+                font-size: 3rem;
+            }
+            header p {
+                font-size: 0.85rem;
+            }
+            #lista-evidencias li {
+                padding-top: 1.5rem;
+                padding-bottom: 1.5rem;
+            }
+            #lista-evidencias li span {
+                font-size: 1.05rem;
+            }
+        }
+
+        /* ═══════════════════════════════════════
+           HIGH DPI / RETINA
+           ═══════════════════════════════════════ */
+        @media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+            #visor-modal .rounded-lg {
+                border-width: 0.5px;
+            }
+        }
+
+        /* ═══════════════════════════════════════
+           PRINT STYLES
+           ═══════════════════════════════════════ */
+        @media print {
+            #visor-modal { display: none !important; }
+            header { padding-top: 1rem; }
+            footer { display: none; }
+            body { background: white; }
+        }
+    </style>
+</head>
+
+<body class="antialiased min-h-screen flex flex-col">
+
+    <header class="pt-24 pb-12 text-center px-4">
+        <h1 class="text-4xl font-light tracking-tighter text-black mb-2">Innovatecnm</h1>
+        <p class="text-xs text-gray-400 uppercase tracking-[0.2em] mb-4">Repositorio de Evidencias</p>
+        <!-- Agregué el nombre de tu proyecto para darle identidad -->
+        <span
+            class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-sm font-medium border border-emerald-200">
+            <i data-lucide="leaf" class="w-4 h-4"></i>
+            Proyecto EcoLoop
+        </span>
+    </header>
+
+    <main class="flex-1 w-full max-w-2xl mx-auto px-6 pb-24">
+        <ul id="lista-evidencias" class="divide-y divide-gray-100">
+            <!-- La lista se genera automáticamente -->
+        </ul>
+    </main>
+
+    <footer class="py-8 text-center text-xs text-gray-400">
+        <p>Innovatecnm © 2026 - EcoLoop</p>
+    </footer>
+
+    <!-- Visor Emergente -->
+    <div id="visor-modal" class="fixed inset-0 z-50 bg-white/95 backdrop-blur-sm hidden flex-col opacity-0 modal-fade">
+        <div class="flex items-center justify-between p-6 shrink-0">
+            <h3 id="modal-titulo" class="text-lg font-medium text-black">Cargando...</h3>
+            <div class="flex items-center gap-6">
+                <a id="btn-descargar" href="#" target="_blank"
+                    class="text-sm text-gray-500 hover:text-black transition-colors flex items-center gap-2">
+                    <span>Abrir original</span>
+                    <i data-lucide="external-link" class="w-4 h-4"></i>
+                </a>
+                <button onclick="cerrarVisor()" class="text-gray-500 hover:text-black transition-colors p-2 -mr-2">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+        </div>
+        <div class="flex-1 w-full max-w-6xl mx-auto p-4 md:p-6 lg:pb-10 overflow-hidden relative">
+            <div id="cargando" class="absolute inset-0 flex items-center justify-center z-0">
+                <i data-lucide="loader" class="w-6 h-6 text-gray-300 animate-spin"></i>
+            </div>
+            <div class="w-full h-full bg-gray-50 rounded-lg border border-gray-100 overflow-hidden relative z-10">
+                <iframe id="iframe-visor" class="w-full h-full hidden" frameborder="0" allowfullscreen
+                    onload="ocultarCarga()"></iframe>
+                <!-- El contenedor de imágenes ahora tiene fondo blanco para que resalten tus infografías -->
+                <div id="imagen-visor-container" class="w-full h-full hidden items-center justify-center p-4 bg-white">
+                    <img id="imagen-visor" src="" alt="Evidencia" class="max-w-full max-h-full object-contain">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* ====================================================================
+           CONFIGURACIÓN DE ENLACES
+           Aquí ya dejé los espacios perfectos para tus documentos e imágenes.
+           ==================================================================== */
+        const entregables = [
+            {
+                id: 'dashboard',
+                titulo: 'Prototipo — Dashboard Municipal / App Ciudadana',
+                icono: 'layout-dashboard',
+                tipo: 'link',
+                url: 'paginas/prototipo-dashboard.html'
+            },
+            {
+                id: 'fases3d',
+                titulo: 'Sketch Técnico 3D — Fases del Proyecto',
+                icono: 'box',
+                tipo: 'link',
+                url: 'paginas/prototipo-3d.html'
+            },
+            {
+                id: 'flujo',
+                titulo: 'Pitch Interactivo — EcoLoop 3D',
+                icono: 'git-merge',
+                tipo: 'link',
+                url: 'paginas/pitch-interactivo.html'
+            },
+            {
+                id: 'hardware',
+                titulo: 'Arquitectura de Hardware',
+                icono: 'cpu',
+                tipo: 'image',
+                url: 'recursos/imagenes/arquitectura-hardware.png'
+            },
+            {
+                id: 'infografia',
+                titulo: 'Infografía General (EcoLoop)',
+                icono: 'layout-template',
+                tipo: 'image',
+                url: 'recursos/imagenes/infografia-general.png'
+            }
+        ];
+        /* ==================================================================== */
+
+        function renderizarLista() {
+            const contenedor = document.getElementById('lista-evidencias');
+            contenedor.innerHTML = '';
+
+            entregables.forEach(item => {
+                const li = document.createElement('li');
+                li.className = "group cursor-pointer py-5 flex items-center justify-between hover:bg-gray-50 transition-colors duration-200 -mx-4 px-4 rounded-lg";
+                li.onclick = () => abrirVisor(item.id);
+
+                li.innerHTML = `
+                    <div class="flex items-center gap-4">
+                        <i data-lucide="${item.icono}" class="w-5 h-5 text-gray-400 group-hover:text-emerald-600 transition-colors"></i>
+                        <span class="text-gray-600 font-medium group-hover:text-black transition-colors">${item.titulo}</span>
+                    </div>
+                    <div class="flex items-center gap-2 text-gray-400 opacity-0 group-hover:opacity-100 transform translate-x-2 group-hover:translate-x-0 transition-all duration-300">
+                        <span class="text-xs uppercase tracking-wider">Ver</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4 text-black"></i>
+                    </div>
+                `;
+                contenedor.appendChild(li);
+            });
+            lucide.createIcons();
+        }
+
+        const modal = document.getElementById('visor-modal');
+        const iframe = document.getElementById('iframe-visor');
+        const imgContainer = document.getElementById('imagen-visor-container');
+        const img = document.getElementById('imagen-visor');
+        const cargando = document.getElementById('cargando');
+
+        function abrirVisor(id) {
+            const item = entregables.find(e => e.id === id);
+            if (!item) return;
+
+            // 'link' type: navigate directly to the page
+            if (item.tipo === 'link') {
+                window.location.href = item.url;
+                return;
+            }
+
+            document.getElementById('modal-titulo').textContent = item.titulo;
+            document.getElementById('btn-descargar').href = item.url;
+            cargando.classList.remove('hidden');
+
+            if (item.tipo === 'image') {
+                iframe.classList.add('hidden');
+                iframe.src = '';
+                imgContainer.classList.remove('hidden');
+                imgContainer.classList.add('flex');
+                img.onload = () => ocultarCarga();
+                img.src = item.url;
+            } else {
+                imgContainer.classList.add('hidden');
+                imgContainer.classList.remove('flex');
+                img.src = '';
+                iframe.classList.remove('hidden');
+                iframe.src = item.url;
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => {
+                modal.classList.remove('opacity-0');
+                modal.classList.add('opacity-100');
+            }, 10);
+            document.body.style.overflow = 'hidden';
+        }
+
+        function cerrarVisor() {
+            modal.classList.remove('opacity-100');
+            modal.classList.add('opacity-0');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+                iframe.src = '';
+                img.src = '';
+                document.body.style.overflow = 'auto';
+            }, 300);
+        }
+
+        function ocultarCarga() { cargando.classList.add('hidden'); }
+
+        renderizarLista();
+    </script>
+</body>
+
+</html>

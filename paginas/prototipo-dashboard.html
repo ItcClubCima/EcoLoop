@@ -1,0 +1,2367 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoLoop</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600&family=Google+Sans+Display:wght@400;500&family=Roboto:wght@300;400;500&display=swap"
+        rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0
+        }
+
+        :root {
+            --md-primary: #1A6B3A;
+            --md-on-primary: #FFFFFF;
+            --md-primary-container: #B7F2CB;
+            --md-on-primary-container: #002110;
+            --md-secondary: #4E6354;
+            --md-on-secondary: #FFFFFF;
+            --md-secondary-container: #D1E8D6;
+            --md-on-secondary-container: #0B1F12;
+            --md-tertiary: #3D6374;
+            --md-on-tertiary: #FFFFFF;
+            --md-tertiary-container: #C1E8FC;
+            --md-on-tertiary-container: #001F2A;
+            --md-error: #BA1A1A;
+            --md-error-container: #FFDAD6;
+            --md-on-error-container: #410002;
+            --md-warning: #7C5800;
+            --md-warning-container: #FFDEA3;
+            --md-on-warning-container: #271900;
+            --md-surface: #F6FBF4;
+            --md-surface-container-lowest: #FFFFFF;
+            --md-surface-container-low: #F1F5EF;
+            --md-surface-container: #EBF0E9;
+            --md-surface-container-high: #E6EAE4;
+            --md-surface-container-highest: #E0E5DE;
+            --md-on-surface: #181D18;
+            --md-on-surface-variant: #424940;
+            --md-outline: #72796F;
+            --md-outline-variant: #C1C9BF;
+            --md-elev-1: rgba(26, 107, 58, 0.05);
+            --md-shape-sm: 8px;
+            --md-shape-md: 12px;
+            --md-shape-lg: 16px;
+            --md-shape-xl: 28px;
+            --md-shape-full: 50px;
+            --shadow-1: 0 1px 2px rgba(0, 0, 0, .15), 0 1px 3px 1px rgba(0, 0, 0, .10);
+            --shadow-2: 0 1px 2px rgba(0, 0, 0, .15), 0 2px 6px 2px rgba(0, 0, 0, .10);
+            --shadow-3: 0 4px 8px 3px rgba(0, 0, 0, .10), 0 1px 3px rgba(0, 0, 0, .15);
+            --font-d: 'Google Sans Display', 'Google Sans', sans-serif;
+            --font-b: 'Roboto', sans-serif;
+            --font-l: 'Google Sans', sans-serif;
+        }
+
+        html,
+        body {
+            height: 100%;
+            overflow: hidden;
+            font-family: var(--font-b);
+            background: var(--md-surface);
+            color: var(--md-on-surface);
+            -webkit-font-smoothing: antialiased
+        }
+
+        .app {
+            display: flex;
+            height: 100vh
+        }
+
+        .nav-rail {
+            width: 80px;
+            background: var(--md-surface-container-low);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 16px 0;
+            gap: 4px;
+            flex-shrink: 0;
+            border-right: 1px solid var(--md-outline-variant)
+        }
+
+        .rail-logo {
+            width: 40px;
+            height: 40px;
+            border-radius: var(--md-shape-md);
+            background: var(--md-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px
+        }
+
+        .rail-logo .material-icons-round {
+            color: #fff;
+            font-size: 22px
+        }
+
+        .rail-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            width: 100%;
+            cursor: pointer
+        }
+
+        .rail-ind {
+            width: 56px;
+            height: 32px;
+            border-radius: var(--md-shape-full);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background .2s
+        }
+
+        .rail-item:hover .rail-ind {
+            background: rgba(26, 107, 58, .08)
+        }
+
+        .rail-item.on .rail-ind {
+            background: var(--md-secondary-container)
+        }
+
+        .rail-item .material-icons-round {
+            font-size: 22px;
+            color: var(--md-on-surface-variant)
+        }
+
+        .rail-item.on .material-icons-round {
+            color: var(--md-on-secondary-container)
+        }
+
+        .rail-lbl {
+            font-family: var(--font-l);
+            font-size: 11px;
+            font-weight: 500;
+            color: var(--md-on-surface-variant)
+        }
+
+        .rail-item.on .rail-lbl {
+            color: var(--md-on-surface);
+            font-weight: 600
+        }
+
+        .rail-div {
+            width: 32px;
+            height: 1px;
+            background: var(--md-outline-variant);
+            margin: 8px 0
+        }
+
+        .rail-foot {
+            margin-top: auto
+        }
+
+        .rail-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--md-primary-container);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-l);
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--md-on-primary-container);
+            border: 2px solid var(--md-primary);
+            cursor: pointer
+        }
+
+        .main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden
+        }
+
+        .top-bar {
+            height: 64px;
+            background: var(--md-surface-container-low);
+            border-bottom: 1px solid var(--md-outline-variant);
+            display: flex;
+            align-items: center;
+            padding: 0 24px;
+            gap: 16px;
+            flex-shrink: 0
+        }
+
+        .top-title {
+            font-family: var(--font-d);
+            font-size: 22px;
+            font-weight: 400;
+            color: var(--md-on-surface)
+        }
+
+        .top-sub {
+            font-size: 12px;
+            color: var(--md-on-surface-variant);
+            font-family: var(--font-b);
+            margin-top: 1px
+        }
+
+        .top-gap {
+            flex: 1
+        }
+
+        .seg-grp {
+            display: flex;
+            border: 1px solid var(--md-outline);
+            border-radius: var(--md-shape-full);
+            overflow: hidden
+        }
+
+        .seg-btn {
+            padding: 8px 20px;
+            font-family: var(--font-l);
+            font-size: 13px;
+            font-weight: 500;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            color: var(--md-on-surface-variant);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all .2s;
+            border-right: 1px solid var(--md-outline)
+        }
+
+        .seg-btn:last-child {
+            border-right: none
+        }
+
+        .seg-btn.on {
+            background: var(--md-secondary-container);
+            color: var(--md-on-secondary-container)
+        }
+
+        .seg-btn .material-icons-round {
+            font-size: 16px
+        }
+
+        .content {
+            flex: 1;
+            display: flex;
+            overflow: hidden
+        }
+
+        #munic {
+            display: flex;
+            flex: 1;
+            overflow: hidden
+        }
+
+        .map-col {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden
+        }
+
+        .map-bar {
+            height: 56px;
+            background: var(--md-surface-container-lowest);
+            border-bottom: 1px solid var(--md-outline-variant);
+            display: flex;
+            align-items: center;
+            padding: 0 16px;
+            gap: 10px;
+            flex-shrink: 0
+        }
+
+        .bc {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 13px;
+            color: var(--md-on-surface-variant)
+        }
+
+        .bc .material-icons-round {
+            font-size: 16px
+        }
+
+        .bc-active {
+            color: var(--md-on-surface);
+            font-weight: 500
+        }
+
+        .bar-gap {
+            flex: 1
+        }
+
+        .chip {
+            height: 32px;
+            padding: 0 12px;
+            border-radius: var(--md-shape-full);
+            border: 1px solid var(--md-outline);
+            background: var(--md-surface-container-lowest);
+            font-family: var(--font-l);
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--md-on-surface-variant);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all .15s
+        }
+
+        .chip:hover {
+            background: var(--md-elev-1)
+        }
+
+        .chip .material-icons-round {
+            font-size: 16px
+        }
+
+        .chip.on {
+            background: var(--md-secondary-container);
+            color: var(--md-on-secondary-container);
+            border-color: transparent
+        }
+
+        .fab {
+            height: 40px;
+            padding: 0 16px;
+            border-radius: var(--md-shape-lg);
+            background: var(--md-primary-container);
+            border: none;
+            cursor: pointer;
+            font-family: var(--font-l);
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--md-on-primary-container);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: var(--shadow-2);
+            transition: all .2s
+        }
+
+        .fab:hover {
+            box-shadow: var(--shadow-3)
+        }
+
+        .fab .material-icons-round {
+            font-size: 18px
+        }
+
+        .map-wrap {
+            flex: 1;
+            position: relative
+        }
+
+        #map {
+            width: 100%;
+            height: 100%
+        }
+
+        .map-leg {
+            position: absolute;
+            top: 16px;
+            left: 16px;
+            z-index: 1000;
+            background: var(--md-surface-container-lowest);
+            border-radius: var(--md-shape-lg);
+            box-shadow: var(--shadow-2);
+            padding: 12px 14px;
+            min-width: 165px
+        }
+
+        .leg-title {
+            font-family: var(--font-l);
+            font-size: 10px;
+            font-weight: 600;
+            color: var(--md-on-surface-variant);
+            text-transform: uppercase;
+            letter-spacing: .08em;
+            margin-bottom: 8px
+        }
+
+        .leg-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            color: var(--md-on-surface);
+            padding: 3px 0
+        }
+
+        .leg-dashed {
+            width: 20px;
+            height: 0;
+            border-top: 2px dashed var(--md-primary);
+            flex-shrink: 0
+        }
+
+        .leg-solid {
+            width: 20px;
+            height: 0;
+            border-top: 2px solid var(--md-outline);
+            flex-shrink: 0
+        }
+
+        .leg-sep {
+            height: 1px;
+            background: var(--md-outline-variant);
+            margin: 5px 0
+        }
+
+        .map-coord {
+            position: absolute;
+            bottom: 36px;
+            left: 16px;
+            z-index: 1000;
+            background: rgba(246, 251, 244, .92);
+            border: 1px solid var(--md-outline-variant);
+            border-radius: var(--md-shape-full);
+            padding: 5px 12px;
+            font-size: 11px;
+            color: var(--md-on-surface-variant);
+            font-family: monospace;
+            backdrop-filter: blur(8px)
+        }
+
+        .leaflet-popup-content-wrapper {
+            border-radius: var(--md-shape-lg) !important;
+            box-shadow: var(--shadow-3) !important;
+            border: none !important;
+            padding: 0 !important;
+            overflow: hidden
+        }
+
+        .leaflet-popup-content {
+            margin: 0 !important
+        }
+
+        .leaflet-popup-tip-container {
+            display: none
+        }
+
+        .pop {
+            padding: 14px 16px;
+            min-width: 185px;
+            font-family: var(--font-b)
+        }
+
+        .pop-ey {
+            font-family: var(--font-l);
+            font-size: 10px;
+            font-weight: 600;
+            color: var(--md-on-surface-variant);
+            text-transform: uppercase;
+            letter-spacing: .08em;
+            margin-bottom: 3px
+        }
+
+        .pop-addr {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--md-on-surface);
+            margin-bottom: 8px;
+            font-family: var(--font-l)
+        }
+
+        .pop-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between
+        }
+
+        .pop-pct {
+            font-size: 22px;
+            font-weight: 600;
+            font-family: var(--font-d)
+        }
+
+        .pop-chip {
+            font-size: 11px;
+            font-weight: 500;
+            padding: 4px 10px;
+            border-radius: var(--md-shape-full)
+        }
+
+        .pop-type {
+            font-size: 11px;
+            color: var(--md-on-surface-variant);
+            margin-top: 6px
+        }
+
+        .rp {
+            width: 340px;
+            background: var(--md-surface-container-low);
+            border-left: 1px solid var(--md-outline-variant);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            flex-shrink: 0
+        }
+
+        .stats-strip {
+            padding: 14px 14px 10px
+        }
+
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px
+        }
+
+        .stat-c {
+            background: var(--md-surface-container-lowest);
+            border-radius: var(--md-shape-md);
+            padding: 12px 10px;
+            box-shadow: var(--shadow-1);
+            position: relative;
+            overflow: hidden
+        }
+
+        .stat-c::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--md-primary)
+        }
+
+        .stat-c.w::before {
+            background: var(--md-warning)
+        }
+
+        .stat-c.i::before {
+            background: var(--md-tertiary)
+        }
+
+        .stat-lbl {
+            font-size: 10px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: .08em;
+            color: var(--md-on-surface-variant);
+            margin-bottom: 5px;
+            font-family: var(--font-l)
+        }
+
+        .stat-val {
+            font-size: 26px;
+            font-weight: 400;
+            color: var(--md-on-surface);
+            font-family: var(--font-d);
+            line-height: 1
+        }
+
+        .stat-delta {
+            font-size: 11px;
+            margin-top: 3px
+        }
+
+        .sec-lbl {
+            padding: 8px 14px 6px;
+            font-family: var(--font-l);
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--md-on-surface-variant);
+            text-transform: uppercase;
+            letter-spacing: .1em;
+            border-bottom: 1px solid var(--md-outline-variant)
+        }
+
+        .c-list {
+            flex: 1;
+            overflow-y: auto
+        }
+
+        .c-list::-webkit-scrollbar {
+            width: 3px
+        }
+
+        .c-list::-webkit-scrollbar-thumb {
+            background: var(--md-outline-variant);
+            border-radius: 2px
+        }
+
+        .c-row {
+            display: flex;
+            align-items: center;
+            padding: 10px 14px;
+            gap: 12px;
+            border-bottom: 1px solid var(--md-outline-variant);
+            cursor: pointer;
+            transition: background .15s
+        }
+
+        .c-row:hover {
+            background: var(--md-elev-1)
+        }
+
+        .c-row.crit {
+            background: color-mix(in srgb, var(--md-error-container) 28%, transparent)
+        }
+
+        .c-row.crit:hover {
+            background: color-mix(in srgb, var(--md-error-container) 42%, transparent)
+        }
+
+        .c-ico {
+            width: 36px;
+            height: 36px;
+            border-radius: var(--md-shape-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0
+        }
+
+        .c-ico .material-icons-round {
+            font-size: 18px
+        }
+
+        .c-inf {
+            flex: 1;
+            min-width: 0
+        }
+
+        .c-addr {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--md-on-surface);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            font-family: var(--font-l)
+        }
+
+        .c-type {
+            font-size: 11px;
+            color: var(--md-on-surface-variant);
+            margin-top: 1px
+        }
+
+        .c-rt {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 4px
+        }
+
+        .c-pct {
+            font-size: 15px;
+            font-weight: 600;
+            font-family: var(--font-d)
+        }
+
+        .c-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%
+        }
+
+        .eff-wrap {
+            padding: 12px 14px 14px;
+            border-top: 1px solid var(--md-outline-variant)
+        }
+
+        .eff-title {
+            font-family: var(--font-l);
+            font-size: 10px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: .1em;
+            color: var(--md-on-surface-variant);
+            margin-bottom: 10px
+        }
+
+        .eff-item {
+            margin-bottom: 10px
+        }
+
+        .eff-hd {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            font-size: 12px;
+            color: var(--md-on-surface)
+        }
+
+        .eff-pct {
+            font-weight: 600;
+            font-family: var(--font-d)
+        }
+
+        .eff-track {
+            height: 6px;
+            background: var(--md-surface-container-highest);
+            border-radius: 3px;
+            overflow: hidden
+        }
+
+        .eff-fill {
+            height: 100%;
+            border-radius: 3px
+        }
+
+        .sbar {
+            height: 44px;
+            background: var(--md-surface-container);
+            border-top: 1px solid var(--md-outline-variant);
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+            gap: 16px;
+            flex-shrink: 0;
+            font-family: var(--font-b)
+        }
+
+        .sb-i {
+            font-size: 12px;
+            color: var(--md-on-surface-variant)
+        }
+
+        .sb-v {
+            font-weight: 500;
+            color: var(--md-on-surface)
+        }
+
+        .sb-a {
+            color: var(--md-primary);
+            font-weight: 600
+        }
+
+        .sb-sep {
+            width: 1px;
+            height: 16px;
+            background: var(--md-outline-variant)
+        }
+
+        .sb-sp {
+            flex: 1
+        }
+
+        .pulse {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--md-primary);
+            animation: pl 2s infinite;
+            display: inline-block;
+            margin-right: 5px
+        }
+
+        @keyframes pl {
+
+            0%,
+            100% {
+                opacity: 1
+            }
+
+            50% {
+                opacity: .4
+            }
+        }
+
+        .cit-view {
+            display: none;
+            flex: 1;
+            background: var(--md-surface-container);
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            overflow-y: auto
+        }
+
+        .cit-view.show {
+            display: flex
+        }
+
+        .phone {
+            width: 393px;
+            border-radius: 44px;
+            background: #000;
+            padding: 12px;
+            box-shadow: 0 30px 80px rgba(0, 0, 0, .3), 0 0 0 1px rgba(255, 255, 255, .08)
+        }
+
+        .phone-in {
+            border-radius: 36px;
+            overflow: hidden;
+            background: var(--md-surface);
+            height: 752px;
+            display: flex;
+            flex-direction: column
+        }
+
+        .ph-status {
+            height: 44px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            padding: 0 24px 8px;
+            flex-shrink: 0;
+            font-size: 12px;
+            font-weight: 600
+        }
+
+        .ph-tab {
+            display: none;
+            flex: 1;
+            flex-direction: column;
+            overflow: hidden
+        }
+
+        .ph-tab.show {
+            display: flex
+        }
+
+        .hero {
+            background: var(--md-primary);
+            padding: 18px 18px 28px;
+            position: relative;
+            overflow: hidden;
+            flex-shrink: 0
+        }
+
+        .hero::after {
+            content: '';
+            position: absolute;
+            bottom: -20px;
+            left: 0;
+            right: 0;
+            height: 44px;
+            background: var(--md-surface);
+            border-radius: 22px 22px 0 0
+        }
+
+        .h-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 18px;
+            position: relative;
+            z-index: 1
+        }
+
+        .h-av {
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            background: var(--md-primary-container);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-l);
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--md-on-primary-container)
+        }
+
+        .h-name {
+            font-family: var(--font-l);
+            font-size: 17px;
+            font-weight: 600;
+            color: #fff
+        }
+
+        .h-badge {
+            font-size: 11px;
+            color: rgba(255, 255, 255, .85);
+            display: flex;
+            align-items: center;
+            gap: 3px;
+            margin-top: 2px
+        }
+
+        .h-badge .material-icons-round {
+            font-size: 13px
+        }
+
+        .h-notif {
+            margin-left: auto;
+            background: rgba(255, 255, 255, .15);
+            border-radius: 50%;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer
+        }
+
+        .h-notif .material-icons-round {
+            color: rgba(255, 255, 255, .9);
+            font-size: 20px
+        }
+
+        .pts-card {
+            background: rgba(255, 255, 255, .15);
+            border-radius: var(--md-shape-xl);
+            padding: 16px 18px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, .2);
+            position: relative;
+            z-index: 1
+        }
+
+        .pts-ey {
+            font-size: 10px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: .1em;
+            color: rgba(255, 255, 255, .75);
+            margin-bottom: 4px
+        }
+
+        .pts-big {
+            font-family: var(--font-d);
+            font-size: 40px;
+            font-weight: 400;
+            color: #fff;
+            line-height: 1;
+            display: flex;
+            align-items: baseline;
+            gap: 6px
+        }
+
+        .pts-u {
+            font-size: 16px;
+            opacity: .8
+        }
+
+        .pts-bar {
+            height: 4px;
+            background: rgba(255, 255, 255, .25);
+            border-radius: 2px;
+            margin: 10px 0 6px;
+            overflow: hidden
+        }
+
+        .pts-fill {
+            height: 100%;
+            width: 82%;
+            background: #fff;
+            border-radius: 2px
+        }
+
+        .pts-sub {
+            font-size: 12px;
+            color: rgba(255, 255, 255, .75)
+        }
+
+        .cbody {
+            flex: 1;
+            overflow-y: auto;
+            background: var(--md-surface);
+            padding: 26px 16px 16px
+        }
+
+        .cbody::-webkit-scrollbar {
+            display: none
+        }
+
+        .cs-hd {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px
+        }
+
+        .cs-title {
+            font-family: var(--font-l);
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--md-on-surface)
+        }
+
+        .cs-all {
+            font-size: 13px;
+            color: var(--md-primary);
+            font-weight: 500;
+            cursor: pointer
+        }
+
+        .act-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 16px
+        }
+
+        .act-c {
+            background: var(--md-surface-container-low);
+            border-radius: var(--md-shape-lg);
+            padding: 14px 12px;
+            cursor: pointer;
+            transition: all .2s;
+            border: 1px solid transparent
+        }
+
+        .act-c:hover {
+            border-color: var(--md-primary);
+            box-shadow: var(--shadow-1)
+        }
+
+        .act-ico {
+            width: 36px;
+            height: 36px;
+            border-radius: var(--md-shape-md);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center
+        }
+
+        .act-ico .material-icons-round {
+            font-size: 20px
+        }
+
+        .act-t {
+            font-family: var(--font-l);
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--md-on-surface)
+        }
+
+        .act-m {
+            font-size: 11px;
+            color: var(--md-on-surface-variant);
+            margin: 2px 0 6px
+        }
+
+        .act-p {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--md-primary);
+            font-family: var(--font-d)
+        }
+
+        .cj-btn {
+            width: 100%;
+            padding: 14px;
+            border-radius: var(--md-shape-xl);
+            background: var(--md-primary);
+            border: none;
+            cursor: pointer;
+            font-family: var(--font-l);
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--md-on-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: var(--shadow-2)
+        }
+
+        .cj-btn .material-icons-round {
+            font-size: 20px
+        }
+
+        .nav-bar {
+            height: 72px;
+            background: var(--md-surface-container);
+            border-top: 1px solid var(--md-outline-variant);
+            display: flex;
+            padding: 0 8px 8px;
+            flex-shrink: 0
+        }
+
+        .nb {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            cursor: pointer
+        }
+
+        .nb-ind {
+            width: 64px;
+            height: 32px;
+            border-radius: var(--md-shape-full);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background .2s
+        }
+
+        .nb:hover .nb-ind {
+            background: rgba(26, 107, 58, .08)
+        }
+
+        .nb.on .nb-ind {
+            background: var(--md-secondary-container)
+        }
+
+        .nb .material-icons-round {
+            font-size: 22px;
+            color: var(--md-on-surface-variant)
+        }
+
+        .nb.on .material-icons-round {
+            color: var(--md-on-secondary-container)
+        }
+
+        .nb-lbl {
+            font-size: 11px;
+            font-family: var(--font-l);
+            font-weight: 500;
+            color: var(--md-on-surface-variant)
+        }
+
+        .nb.on .nb-lbl {
+            color: var(--md-on-surface);
+            font-weight: 600
+        }
+
+        .cmap-wrap {
+            flex: 1;
+            position: relative
+        }
+
+        #cmap {
+            width: 100%;
+            height: 100%
+        }
+
+        .b-sheet {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            background: var(--md-surface-container-lowest);
+            border-radius: var(--md-shape-xl) var(--md-shape-xl) 0 0;
+            box-shadow: 0 -4px 24px rgba(0, 0, 0, .12);
+            padding: 8px 16px 12px
+        }
+
+        .b-handle {
+            width: 36px;
+            height: 4px;
+            background: var(--md-outline-variant);
+            border-radius: 2px;
+            margin: 0 auto 12px
+        }
+
+        .b-title {
+            font-family: var(--font-l);
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--md-on-surface)
+        }
+
+        .b-dist {
+            font-size: 12px;
+            color: var(--md-on-surface-variant);
+            margin: 3px 0 10px;
+            display: flex;
+            align-items: center;
+            gap: 3px
+        }
+
+        .b-dist .material-icons-round {
+            font-size: 14px
+        }
+
+        .b-go {
+            width: 100%;
+            padding: 11px;
+            border-radius: var(--md-shape-full);
+            background: var(--md-primary);
+            color: var(--md-on-primary);
+            border: none;
+            font-family: var(--font-l);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-bottom: 12px
+        }
+
+        .nb-scr {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto
+        }
+
+        .nb-scr::-webkit-scrollbar {
+            display: none
+        }
+
+        .nb-chip {
+            flex-shrink: 0;
+            background: var(--md-surface-container-low);
+            border: 1px solid var(--md-outline-variant);
+            border-radius: var(--md-shape-lg);
+            padding: 8px 12px;
+            min-width: 120px
+        }
+
+        .nc-a {
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--md-on-surface);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 115px
+        }
+
+        .nc-d {
+            font-size: 11px;
+            color: var(--md-on-surface-variant)
+        }
+
+        .nc-s {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            margin-top: 4px;
+            font-size: 11px;
+            color: var(--md-on-surface-variant)
+        }
+
+        .sm-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            flex-shrink: 0
+        }
+
+        .h-hdr {
+            background: var(--md-surface-container-lowest);
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--md-outline-variant);
+            flex-shrink: 0
+        }
+
+        .mn {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px
+        }
+
+        .mn-name {
+            font-family: var(--font-l);
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--md-on-surface)
+        }
+
+        .mn-arr {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: 1px solid var(--md-outline-variant);
+            background: transparent;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: var(--md-on-surface-variant)
+        }
+
+        .mn-arr .material-icons-round {
+            font-size: 18px
+        }
+
+        .h-sum {
+            display: flex
+        }
+
+        .h-sum-i {
+            flex: 1;
+            text-align: center;
+            padding: 8px 4px
+        }
+
+        .h-sum-i:not(:last-child) {
+            border-right: 1px solid var(--md-outline-variant)
+        }
+
+        .h-sum-v {
+            font-family: var(--font-d);
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--md-on-surface)
+        }
+
+        .h-sum-l {
+            font-size: 10px;
+            color: var(--md-on-surface-variant);
+            margin-top: 2px
+        }
+
+        .h-scr {
+            flex: 1;
+            overflow-y: auto;
+            padding: 12px 16px
+        }
+
+        .h-scr::-webkit-scrollbar {
+            display: none
+        }
+
+        .imp-ban {
+            background: var(--md-primary-container);
+            border-radius: var(--md-shape-lg);
+            padding: 12px 14px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 14px
+        }
+
+        .imp-ban .material-icons-round {
+            color: var(--md-primary);
+            font-size: 24px
+        }
+
+        .imp-t {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--md-on-primary-container)
+        }
+
+        .imp-s {
+            font-size: 11px;
+            color: var(--md-primary);
+            margin-top: 2px
+        }
+
+        .hg {
+            margin-bottom: 14px
+        }
+
+        .hg-date {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: .08em;
+            color: var(--md-on-surface-variant);
+            margin-bottom: 6px
+        }
+
+        .hi {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--md-outline-variant)
+        }
+
+        .hi-ico {
+            width: 32px;
+            height: 32px;
+            border-radius: var(--md-shape-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0
+        }
+
+        .hi-ico .material-icons-round {
+            font-size: 16px
+        }
+
+        .hi-inf {
+            flex: 1
+        }
+
+        .hi-t {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--md-on-surface)
+        }
+
+        .hi-l {
+            font-size: 11px;
+            color: var(--md-on-surface-variant)
+        }
+
+        .hi-p {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--md-primary);
+            font-family: var(--font-d)
+        }
+
+        .pf-hero {
+            background: var(--md-primary);
+            padding: 32px 20px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            flex-shrink: 0
+        }
+
+        .pf-av {
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            background: var(--md-primary-container);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-l);
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--md-on-primary-container);
+            margin-bottom: 10px;
+            border: 3px solid rgba(255, 255, 255, .3)
+        }
+
+        .pf-name {
+            font-family: var(--font-d);
+            font-size: 20px;
+            font-weight: 500;
+            color: var(--md-on-primary)
+        }
+
+        .pf-since {
+            font-size: 12px;
+            color: rgba(255, 255, 255, .75);
+            margin: 4px 0 10px
+        }
+
+        .pf-badge {
+            background: var(--md-primary-container);
+            color: var(--md-on-primary-container);
+            border-radius: var(--md-shape-full);
+            padding: 5px 14px;
+            font-family: var(--font-l);
+            font-size: 12px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 5px
+        }
+
+        .pf-badge .material-icons-round {
+            font-size: 14px
+        }
+
+        .pf-scr {
+            flex: 1;
+            overflow-y: auto;
+            background: var(--md-surface-container-low)
+        }
+
+        .pf-scr::-webkit-scrollbar {
+            display: none
+        }
+
+        .pf-stats {
+            background: var(--md-surface-container-lowest);
+            margin: 12px 12px 0;
+            border-radius: var(--md-shape-xl);
+            box-shadow: var(--shadow-1);
+            display: grid;
+            grid-template-columns: repeat(3, 1fr)
+        }
+
+        .pf-st {
+            padding: 14px 8px;
+            text-align: center
+        }
+
+        .pf-st:not(:last-child) {
+            border-right: 1px solid var(--md-outline-variant)
+        }
+
+        .pf-sv {
+            font-family: var(--font-d);
+            font-size: 20px;
+            font-weight: 500;
+            color: var(--md-on-surface)
+        }
+
+        .pf-sl {
+            font-size: 10px;
+            color: var(--md-on-surface-variant);
+            text-transform: uppercase;
+            letter-spacing: .06em;
+            margin-top: 3px
+        }
+
+        .pf-sec {
+            background: var(--md-surface-container-lowest);
+            margin: 10px 12px 0;
+            border-radius: var(--md-shape-xl);
+            box-shadow: var(--shadow-1);
+            padding: 14px
+        }
+
+        .pf-sec-t {
+            font-family: var(--font-l);
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--md-on-surface-variant);
+            text-transform: uppercase;
+            letter-spacing: .08em;
+            margin-bottom: 12px
+        }
+
+        .bdg-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px
+        }
+
+        .bdg-i {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px
+        }
+
+        .bdg-c {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center
+        }
+
+        .bdg-c .material-icons-round {
+            font-size: 24px
+        }
+
+        .bdg-n {
+            font-size: 10px;
+            color: var(--md-on-surface-variant);
+            text-align: center;
+            line-height: 1.3
+        }
+
+        .bdg-lock {
+            opacity: .35;
+            filter: grayscale(1)
+        }
+
+        .cj-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--md-outline-variant)
+        }
+
+        .cj-row:last-child {
+            border-bottom: none
+        }
+
+        .cj-ico {
+            width: 38px;
+            height: 38px;
+            border-radius: var(--md-shape-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0
+        }
+
+        .cj-ico .material-icons-round {
+            font-size: 20px
+        }
+
+        .cj-n {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--md-on-surface)
+        }
+
+        .cj-d {
+            font-size: 11px;
+            color: var(--md-on-surface-variant)
+        }
+
+        .cj-neg {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--md-error);
+            font-family: var(--font-d)
+        }
+
+        .pf-out {
+            padding: 14px;
+            text-align: center;
+            margin-bottom: 8px
+        }
+
+        .out-lnk {
+            font-size: 13px;
+            color: var(--md-on-surface-variant);
+            cursor: pointer
+        }
+
+        .map-layer-switcher {
+            display: flex;
+            border: 1px solid var(--md-outline);
+            border-radius: var(--md-shape-full);
+            overflow: hidden;
+            background: var(--md-surface-container-lowest)
+        }
+
+        .layer-btn {
+            height: 32px;
+            padding: 0 14px;
+            font-family: var(--font-l);
+            font-size: 13px;
+            font-weight: 500;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            color: var(--md-on-surface-variant);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: all .18s;
+            border-right: 1px solid var(--md-outline-variant);
+            white-space: nowrap
+        }
+
+        .layer-btn:last-child {
+            border-right: none
+        }
+
+        .layer-btn .material-icons-round {
+            font-size: 15px
+        }
+
+        .layer-btn.on {
+            background: var(--md-secondary-container);
+            color: var(--md-on-secondary-container)
+        }
+
+        .layer-btn:not(.on):hover {
+            background: var(--md-elev-1)
+        }
+
+        @keyframes markerPulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(186, 26, 26, .5)
+            }
+
+            70% {
+                box-shadow: 0 0 0 10px rgba(186, 26, 26, 0)
+            }
+
+            100% {
+                box-shadow: 0 0 0 0 rgba(186, 26, 26, 0)
+            }
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px)
+            }
+
+            to {
+                opacity: 1;
+                transform: none
+            }
+        }
+
+        .rp,
+        .map-col {
+            animation: fadeUp .3s ease both
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app">
+
+        <nav class="nav-rail">
+            <div class="rail-logo"><span class="material-icons-round">recycling</span></div>
+            <div class="rail-item on">
+                <div class="rail-ind"><span class="material-icons-round">map</span></div><span
+                    class="rail-lbl">Mapa</span>
+            </div>
+            <div class="rail-item">
+                <div class="rail-ind"><span class="material-icons-round">alt_route</span></div><span
+                    class="rail-lbl">Rutas</span>
+            </div>
+            <div class="rail-item">
+                <div class="rail-ind"><span class="material-icons-round">bar_chart</span></div><span
+                    class="rail-lbl">Reportes</span>
+            </div>
+            <div class="rail-div"></div>
+            <div class="rail-item">
+                <div class="rail-ind"><span class="material-icons-round">settings</span></div><span
+                    class="rail-lbl">Config</span>
+            </div>
+            <div class="rail-foot">
+                <div class="rail-avatar">AD</div>
+            </div>
+        </nav>
+
+        <div class="main">
+            <div class="top-bar">
+                <div>
+                    <div class="top-title">EcoLoop</div>
+                    <div class="top-sub">Cuautla, Morelos · 2 mayo 2026</div>
+                </div>
+                <div class="top-gap"></div>
+                <div class="seg-grp">
+                    <button class="seg-btn on" onclick="sw('m',this)"><span
+                            class="material-icons-round">apartment</span>Municipal</button>
+                    <button class="seg-btn" onclick="sw('c',this)"><span
+                            class="material-icons-round">smartphone</span>Ciudadano</button>
+                </div>
+            </div>
+
+            <div class="content">
+                <div id="munic">
+                    <div class="map-col">
+                        <div class="map-bar">
+                            <div class="bc"><span class="material-icons-round">home</span>Inicio<span
+                                    class="material-icons-round">chevron_right</span><span class="bc-active">Mapa de
+                                    Contenedores</span></div>
+                            <div class="bar-gap"></div>
+                            <div class="map-layer-switcher">
+                                <button class="layer-btn on" id="lb-sat" onclick="setLayer('sat',this)"><span
+                                        class="material-icons-round">satellite_alt</span>Satelital</button>
+                                <button class="layer-btn" id="lb-ter" onclick="setLayer('ter',this)"><span
+                                        class="material-icons-round">crop_square</span>Mapa limpio</button>
+                                <button class="layer-btn" id="lb-str" onclick="setLayer('str',this)"><span
+                                        class="material-icons-round">map</span>Calles</button>
+                            </div>
+                            <div class="chip on" id="rte-chip" onclick="togRte(this)"><span
+                                    class="material-icons-round">route</span>Ruta opt.</div>
+                            <button class="fab" onclick="doOpt()"><span
+                                    class="material-icons-round">auto_fix_high</span>Optimizar</button>
+                        </div>
+                        <div class="map-wrap">
+                            <div id="map"></div>
+                            <div class="map-leg">
+                                <div class="leg-title">Leyenda</div>
+                                <div class="leg-row">
+                                    <div class="leg-dashed"></div>Ruta optimizada
+                                </div>
+                                <div class="leg-row">
+                                    <div class="leg-solid"></div>Ruta fija
+                                </div>
+                                <div class="leg-sep"></div>
+                                <div class="leg-row">
+                                    <div
+                                        style="width:14px;height:14px;border-radius:50%;background:#1A6B3A;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.3);flex-shrink:0">
+                                    </div>Óptimo
+                                </div>
+                                <div class="leg-row">
+                                    <div
+                                        style="width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;border-bottom:13px solid #7C5800;flex-shrink:0">
+                                    </div>Revisar pronto
+                                </div>
+                                <div class="leg-row">
+                                    <div
+                                        style="width:12px;height:12px;background:#BA1A1A;border:2px solid #fff;border-radius:2px;transform:rotate(45deg);flex-shrink:0;box-shadow:0 1px 3px rgba(0,0,0,.3)">
+                                    </div>Recolectar ya
+                                </div>
+                            </div>
+                            <div class="map-coord">18.8160° N · 98.9570° O</div>
+                        </div>
+                    </div>
+
+                    <div class="rp">
+                        <div class="stats-strip">
+                            <div class="stats-row">
+                                <div class="stat-c">
+                                    <div class="stat-lbl">Activos</div>
+                                    <div class="stat-val">6</div>
+                                    <div class="stat-delta" style="color:var(--md-primary)">↑ online</div>
+                                </div>
+                                <div class="stat-c w">
+                                    <div class="stat-lbl">Nivel prom.</div>
+                                    <div class="stat-val">64%</div>
+                                    <div class="stat-delta" style="color:var(--md-warning)">2 críticos</div>
+                                </div>
+                                <div class="stat-c i">
+                                    <div class="stat-lbl">Rutas hoy</div>
+                                    <div class="stat-val">2</div>
+                                    <div class="stat-delta" style="color:var(--md-tertiary)">35% ahorro</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="sec-lbl">Estado de contenedores</div>
+                        <div class="c-list" id="clist"></div>
+                        <div class="eff-wrap">
+                            <div class="eff-title">Eficiencia de recolección</div>
+                            <div class="eff-item">
+                                <div class="eff-hd"><span>Ruta fija</span><span class="eff-pct">78%</span></div>
+                                <div class="eff-track">
+                                    <div class="eff-fill" style="width:78%;background:var(--md-outline)"></div>
+                                </div>
+                            </div>
+                            <div class="eff-item">
+                                <div class="eff-hd"><span>Ruta optimizada</span><span class="eff-pct"
+                                        style="color:var(--md-primary)">92%</span></div>
+                                <div class="eff-track">
+                                    <div class="eff-fill" style="width:92%;background:var(--md-primary)"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CIUDADANO -->
+                <div class="cit-view" id="cit">
+                    <div class="phone">
+                        <div class="phone-in">
+                            <div class="ph-status"><span>9:41</span>
+                                <div style="display:flex;gap:4px"><span class="material-icons-round"
+                                        style="font-size:14px">signal_cellular_alt</span><span
+                                        class="material-icons-round" style="font-size:14px">wifi</span><span
+                                        class="material-icons-round" style="font-size:14px">battery_std</span></div>
+                            </div>
+
+                            <!-- INICIO -->
+                            <div class="ph-tab show" id="t-inicio">
+                                <div class="hero">
+                                    <div class="h-profile">
+                                        <div class="h-av">MA</div>
+                                        <div>
+                                            <div class="h-name">María Antonieta</div>
+                                            <div class="h-badge"><span
+                                                    class="material-icons-round">verified</span>Reciclador activo</div>
+                                        </div>
+                                        <div class="h-notif"><span
+                                                class="material-icons-round">notifications_none</span></div>
+                                    </div>
+                                    <div class="pts-card">
+                                        <div class="pts-ey">Puntos acumulados</div>
+                                        <div class="pts-big">1,240<span class="pts-u">pts</span></div>
+                                        <div class="pts-bar">
+                                            <div class="pts-fill"></div>
+                                        </div>
+                                        <div class="pts-sub">260 pts para tu próximo premio</div>
+                                    </div>
+                                </div>
+                                <div class="cbody">
+                                    <div class="cs-hd">
+                                        <div class="cs-title">Actividad reciente</div>
+                                        <div class="cs-all">Ver todo</div>
+                                    </div>
+                                    <div class="act-grid">
+                                        <div class="act-c">
+                                            <div class="act-ico" style="background:var(--md-primary-container)"><span
+                                                    class="material-icons-round"
+                                                    style="color:var(--md-primary)">recycling</span></div>
+                                            <div class="act-t">Plástico</div>
+                                            <div class="act-m">28 abr · Av. Morelos</div>
+                                            <div class="act-p">+15 pts</div>
+                                        </div>
+                                        <div class="act-c">
+                                            <div class="act-ico" style="background:var(--md-tertiary-container)"><span
+                                                    class="material-icons-round"
+                                                    style="color:var(--md-tertiary)">water_drop</span></div>
+                                            <div class="act-t">Vidrio</div>
+                                            <div class="act-m">25 abr · C. Guerrero</div>
+                                            <div class="act-p">+20 pts</div>
+                                        </div>
+                                        <div class="act-c">
+                                            <div class="act-ico" style="background:#FFF9C4"><span
+                                                    class="material-icons-round"
+                                                    style="color:#7C5800">description</span></div>
+                                            <div class="act-t">Papel</div>
+                                            <div class="act-m">22 abr · Blvd. Cuauhnáhuac</div>
+                                            <div class="act-p">+15 pts</div>
+                                        </div>
+                                        <div class="act-c">
+                                            <div class="act-ico" style="background:var(--md-secondary-container)"><span
+                                                    class="material-icons-round"
+                                                    style="color:var(--md-secondary)">compost</span></div>
+                                            <div class="act-t">Orgánico</div>
+                                            <div class="act-m">20 abr · Av. Reforma</div>
+                                            <div class="act-p">+10 pts</div>
+                                        </div>
+                                    </div>
+                                    <button class="cj-btn"><span class="material-icons-round">redeem</span>Canjear
+                                        puntos</button>
+                                </div>
+                                <div class="nav-bar">
+                                    <div class="nb on" onclick="st('inicio')">
+                                        <div class="nb-ind"><span class="material-icons-round">home</span></div><span
+                                            class="nb-lbl">Inicio</span>
+                                    </div>
+                                    <div class="nb" onclick="st('mapa')">
+                                        <div class="nb-ind"><span class="material-icons-round">map</span></div><span
+                                            class="nb-lbl">Mapa</span>
+                                    </div>
+                                    <div class="nb" onclick="st('historial')">
+                                        <div class="nb-ind"><span class="material-icons-round">history</span></div><span
+                                            class="nb-lbl">Historial</span>
+                                    </div>
+                                    <div class="nb" onclick="st('perfil')">
+                                        <div class="nb-ind"><span class="material-icons-round">person</span></div><span
+                                            class="nb-lbl">Perfil</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- MAPA -->
+                            <div class="ph-tab" id="t-mapa">
+                                <div class="cmap-wrap">
+                                    <div id="cmap"></div>
+                                    <div class="b-sheet">
+                                        <div class="b-handle"></div>
+                                        <div class="b-title">Contenedor más cercano</div>
+                                        <div class="b-dist"><span class="material-icons-round">place</span>Av. Morelos
+                                            #234 · 340m · Plástico/Vidrio</div>
+                                        <button class="b-go">Cómo llegar</button>
+                                        <div
+                                            style="font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--md-on-surface-variant);margin-bottom:8px">
+                                            Otros cercanos</div>
+                                        <div class="nb-scr">
+                                            <div class="nb-chip">
+                                                <div class="nc-a">C. Guerrero #89</div>
+                                                <div class="nc-d">520m</div>
+                                                <div class="nc-s">
+                                                    <div class="sm-dot" style="background:var(--md-warning)"></div>
+                                                    Revisar
+                                                </div>
+                                            </div>
+                                            <div class="nb-chip">
+                                                <div class="nc-a">Blvd. Cuauhnáhuac</div>
+                                                <div class="nc-d">810m</div>
+                                                <div class="nc-s">
+                                                    <div class="sm-dot" style="background:var(--md-primary)"></div>
+                                                    Óptimo
+                                                </div>
+                                            </div>
+                                            <div class="nb-chip">
+                                                <div class="nc-a">Av. Reforma #445</div>
+                                                <div class="nc-d">1.1km</div>
+                                                <div class="nc-s">
+                                                    <div class="sm-dot" style="background:var(--md-error)"></div>Lleno
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="nav-bar">
+                                    <div class="nb" onclick="st('inicio')">
+                                        <div class="nb-ind"><span class="material-icons-round">home</span></div><span
+                                            class="nb-lbl">Inicio</span>
+                                    </div>
+                                    <div class="nb on" onclick="st('mapa')">
+                                        <div class="nb-ind"><span class="material-icons-round">map</span></div><span
+                                            class="nb-lbl">Mapa</span>
+                                    </div>
+                                    <div class="nb" onclick="st('historial')">
+                                        <div class="nb-ind"><span class="material-icons-round">history</span></div><span
+                                            class="nb-lbl">Historial</span>
+                                    </div>
+                                    <div class="nb" onclick="st('perfil')">
+                                        <div class="nb-ind"><span class="material-icons-round">person</span></div><span
+                                            class="nb-lbl">Perfil</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- HISTORIAL -->
+                            <div class="ph-tab" id="t-historial">
+                                <div class="h-hdr">
+                                    <div class="mn">
+                                        <div class="mn-arr"><span class="material-icons-round">chevron_left</span></div>
+                                        <div class="mn-name">Mayo 2026</div>
+                                        <div class="mn-arr"><span class="material-icons-round">chevron_right</span>
+                                        </div>
+                                    </div>
+                                    <div class="h-sum">
+                                        <div class="h-sum-i">
+                                            <div class="h-sum-v">8</div>
+                                            <div class="h-sum-l">registros</div>
+                                        </div>
+                                        <div class="h-sum-i">
+                                            <div class="h-sum-v">95</div>
+                                            <div class="h-sum-l">puntos</div>
+                                        </div>
+                                        <div class="h-sum-i">
+                                            <div class="h-sum-v">2.3</div>
+                                            <div class="h-sum-l">kg reciclados</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="h-scr">
+                                    <div class="imp-ban"><span class="material-icons-round">eco</span>
+                                        <div>
+                                            <div class="imp-t">Evitaste 1.8 kg de CO₂ este mes</div>
+                                            <div class="imp-s">Equivale a 3 días sin usar tu auto</div>
+                                        </div>
+                                    </div>
+                                    <div class="hg">
+                                        <div class="hg-date">Martes 28 de abril</div>
+                                        <div class="hi">
+                                            <div class="hi-ico" style="background:var(--md-primary-container)"><span
+                                                    class="material-icons-round"
+                                                    style="color:var(--md-primary)">recycling</span></div>
+                                            <div class="hi-inf">
+                                                <div class="hi-t">Plástico · 0.5 kg</div>
+                                                <div class="hi-l">Av. Morelos #234</div>
+                                            </div>
+                                            <div class="hi-p">+15</div>
+                                        </div>
+                                        <div class="hi">
+                                            <div class="hi-ico" style="background:var(--md-secondary-container)"><span
+                                                    class="material-icons-round"
+                                                    style="color:var(--md-secondary)">compost</span></div>
+                                            <div class="hi-inf">
+                                                <div class="hi-t">Orgánico · 0.8 kg</div>
+                                                <div class="hi-l">Av. Morelos #234</div>
+                                            </div>
+                                            <div class="hi-p">+10</div>
+                                        </div>
+                                    </div>
+                                    <div class="hg">
+                                        <div class="hg-date">Jueves 25 de abril</div>
+                                        <div class="hi">
+                                            <div class="hi-ico" style="background:var(--md-tertiary-container)"><span
+                                                    class="material-icons-round"
+                                                    style="color:var(--md-tertiary)">water_drop</span></div>
+                                            <div class="hi-inf">
+                                                <div class="hi-t">Vidrio · 1.2 kg</div>
+                                                <div class="hi-l">Calle Guerrero #89</div>
+                                            </div>
+                                            <div class="hi-p">+20</div>
+                                        </div>
+                                    </div>
+                                    <div class="hg">
+                                        <div class="hg-date">Lunes 22 de abril</div>
+                                        <div class="hi">
+                                            <div class="hi-ico" style="background:#FFF9C4"><span
+                                                    class="material-icons-round"
+                                                    style="color:#7C5800">description</span></div>
+                                            <div class="hi-inf">
+                                                <div class="hi-t">Papel · 0.4 kg</div>
+                                                <div class="hi-l">Blvd. Cuauhnáhuac #1567</div>
+                                            </div>
+                                            <div class="hi-p">+15</div>
+                                        </div>
+                                        <div class="hi">
+                                            <div class="hi-ico" style="background:var(--md-primary-container)"><span
+                                                    class="material-icons-round"
+                                                    style="color:var(--md-primary)">recycling</span></div>
+                                            <div class="hi-inf">
+                                                <div class="hi-t">Plástico · 0.6 kg</div>
+                                                <div class="hi-l">Blvd. Cuauhnáhuac #1567</div>
+                                            </div>
+                                            <div class="hi-p">+15</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="nav-bar">
+                                    <div class="nb" onclick="st('inicio')">
+                                        <div class="nb-ind"><span class="material-icons-round">home</span></div><span
+                                            class="nb-lbl">Inicio</span>
+                                    </div>
+                                    <div class="nb" onclick="st('mapa')">
+                                        <div class="nb-ind"><span class="material-icons-round">map</span></div><span
+                                            class="nb-lbl">Mapa</span>
+                                    </div>
+                                    <div class="nb on" onclick="st('historial')">
+                                        <div class="nb-ind"><span class="material-icons-round">history</span></div><span
+                                            class="nb-lbl">Historial</span>
+                                    </div>
+                                    <div class="nb" onclick="st('perfil')">
+                                        <div class="nb-ind"><span class="material-icons-round">person</span></div><span
+                                            class="nb-lbl">Perfil</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- PERFIL -->
+                            <div class="ph-tab" id="t-perfil">
+                                <div class="pf-hero">
+                                    <div class="pf-av">MA</div>
+                                    <div class="pf-name">María Antonieta</div>
+                                    <div class="pf-since">Miembro desde enero 2026</div>
+                                    <div class="pf-badge"><span class="material-icons-round">verified</span>Reciclador
+                                        Activo</div>
+                                </div>
+                                <div class="pf-scr">
+                                    <div class="pf-stats">
+                                        <div class="pf-st">
+                                            <div class="pf-sv">12.4</div>
+                                            <div class="pf-sl">kg totales</div>
+                                        </div>
+                                        <div class="pf-st">
+                                            <div class="pf-sv">3,840</div>
+                                            <div class="pf-sl">pts ganados</div>
+                                        </div>
+                                        <div class="pf-st">
+                                            <div class="pf-sv">14</div>
+                                            <div class="pf-sl">días racha</div>
+                                        </div>
+                                    </div>
+                                    <div class="pf-sec">
+                                        <div class="pf-sec-t">Mis logros</div>
+                                        <div class="bdg-grid">
+                                            <div class="bdg-i">
+                                                <div class="bdg-c" style="background:var(--md-primary-container)"><span
+                                                        class="material-icons-round"
+                                                        style="color:var(--md-primary)">recycling</span></div>
+                                                <div class="bdg-n">Primer reciclaje</div>
+                                            </div>
+                                            <div class="bdg-i">
+                                                <div class="bdg-c" style="background:#FFF9C4"><span
+                                                        class="material-icons-round"
+                                                        style="color:#7C5800">local_fire_department</span></div>
+                                                <div class="bdg-n">7 días seguidos</div>
+                                            </div>
+                                            <div class="bdg-i">
+                                                <div class="bdg-c" style="background:var(--md-secondary-container)">
+                                                    <span class="material-icons-round"
+                                                        style="color:var(--md-secondary)">emoji_events</span>
+                                                </div>
+                                                <div class="bdg-n">10 kg reciclados</div>
+                                            </div>
+                                            <div class="bdg-i">
+                                                <div class="bdg-c" style="background:var(--md-tertiary-container)"><span
+                                                        class="material-icons-round"
+                                                        style="color:var(--md-tertiary)">water_drop</span></div>
+                                                <div class="bdg-n">Plástico pro</div>
+                                            </div>
+                                            <div class="bdg-i">
+                                                <div class="bdg-c" style="background:var(--md-primary-container)"><span
+                                                        class="material-icons-round"
+                                                        style="color:var(--md-primary)">people</span></div>
+                                                <div class="bdg-n">Vecino activo</div>
+                                            </div>
+                                            <div class="bdg-i bdg-lock">
+                                                <div class="bdg-c"
+                                                    style="background:var(--md-surface-container-highest)"><span
+                                                        class="material-icons-round"
+                                                        style="color:var(--md-outline)">public</span></div>
+                                                <div class="bdg-n">Eco héroe</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="pf-sec">
+                                        <div class="pf-sec-t">Canjes realizados</div>
+                                        <div class="cj-row">
+                                            <div class="cj-ico" style="background:var(--md-primary-container)"><span
+                                                    class="material-icons-round"
+                                                    style="color:var(--md-primary)">local_pharmacy</span></div>
+                                            <div style="flex:1">
+                                                <div class="cj-n">10% desc. Farmacia Cruz Verde</div>
+                                                <div class="cj-d">28 abril · 500 pts</div>
+                                            </div>
+                                            <div class="cj-neg">−500</div>
+                                        </div>
+                                        <div class="cj-row">
+                                            <div class="cj-ico" style="background:var(--md-tertiary-container)"><span
+                                                    class="material-icons-round"
+                                                    style="color:var(--md-tertiary)">phone_iphone</span></div>
+                                            <div style="flex:1">
+                                                <div class="cj-n">Recarga $20 Telcel</div>
+                                                <div class="cj-d">15 abril · 300 pts</div>
+                                            </div>
+                                            <div class="cj-neg">−300</div>
+                                        </div>
+                                    </div>
+                                    <div class="pf-out"><span class="out-lnk">Cerrar sesión</span></div>
+                                </div>
+                                <div class="nav-bar">
+                                    <div class="nb" onclick="st('inicio')">
+                                        <div class="nb-ind"><span class="material-icons-round">home</span></div><span
+                                            class="nb-lbl">Inicio</span>
+                                    </div>
+                                    <div class="nb" onclick="st('mapa')">
+                                        <div class="nb-ind"><span class="material-icons-round">map</span></div><span
+                                            class="nb-lbl">Mapa</span>
+                                    </div>
+                                    <div class="nb" onclick="st('historial')">
+                                        <div class="nb-ind"><span class="material-icons-round">history</span></div><span
+                                            class="nb-lbl">Historial</span>
+                                    </div>
+                                    <div class="nb on" onclick="st('perfil')">
+                                        <div class="nb-ind"><span class="material-icons-round">person</span></div><span
+                                            class="nb-lbl">Perfil</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="sbar">
+                <div class="sb-i">Ruta fija: <span class="sb-v">48 km</span></div>
+                <div class="sb-sep"></div>
+                <div class="sb-i">Ruta optimizada: <span class="sb-v">31 km</span></div>
+                <div class="sb-sep"></div>
+                <div class="sb-i"><span class="sb-a">↓ 35% ahorro estimado</span></div>
+                <div class="sb-sp"></div>
+                <div class="sb-i"><span class="pulse"></span>Actualizado hace 2 min</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const C = [
+            { id: 1, addr: 'Av. Morelos #234', lat: 18.8185, lng: -98.9592, pct: 35, type: 'Plástico/Vidrio', lv: 'ok' },
+            { id: 2, addr: 'Calle Guerrero #89', lat: 18.8165, lng: -98.9548, pct: 72, type: 'General', lv: 'warn' },
+            { id: 3, addr: 'Blvd. Cuauhnáhuac #1567', lat: 18.8142, lng: -98.9575, pct: 40, type: 'Orgánico', lv: 'ok' },
+            { id: 4, addr: 'Av. Reforma #445', lat: 18.8120, lng: -98.9528, pct: 88, type: 'General', lv: 'crit' },
+            { id: 5, addr: 'Calle Hidalgo #112', lat: 18.8155, lng: -98.9612, pct: 68, type: 'Plástico', lv: 'warn' },
+            { id: 6, addr: 'Av. Emiliano Zapata #789', lat: 18.8098, lng: -98.9560, pct: 92, type: 'General', lv: 'crit' },
+        ];
+        const COL = { ok: '#1A6B3A', warn: '#7C5800', crit: '#BA1A1A' };
+        const LBL = { ok: 'Óptimo', warn: 'Revisar pronto', crit: 'Recolectar ya' };
+        const CHIP = { ok: 'background:#B7F2CB;color:#002110', warn: 'background:#FFDEA3;color:#271900', crit: 'background:#FFDAD6;color:#410002' };
+        const ICO = { ok: 'recycling', warn: 'warning', crit: 'report' };
+        const IBG = { ok: 'var(--md-primary-container)', warn: 'var(--md-warning-container)', crit: 'var(--md-error-container)' };
+        const ICOL = { ok: 'var(--md-primary)', warn: 'var(--md-warning)', crit: 'var(--md-error)' };
+
+        // Container list
+        const cl = document.getElementById('clist');
+        C.forEach(c => {
+            const r = document.createElement('div');
+            r.className = 'c-row' + (c.lv === 'crit' ? ' crit' : '');
+            r.innerHTML = `<div class="c-ico" style="background:${IBG[c.lv]}"><span class="material-icons-round" style="color:${ICOL[c.lv]}">${ICO[c.lv]}</span></div><div class="c-inf"><div class="c-addr">${c.addr}</div><div class="c-type">${c.type}</div></div><div class="c-rt"><div class="c-pct" style="color:${COL[c.lv]}">${c.pct}%</div><div class="c-dot" style="background:${COL[c.lv]}"></div></div>`;
+            r.onclick = () => MK[c.id]?.openPopup();
+            cl.appendChild(r);
+        });
+
+        // ── MAPA PRINCIPAL ──
+        const map = L.map('map', { zoomControl: false, attributionControl: true }).setView([18.8148, -98.9570], 15);
+        L.control.zoom({ position: 'topright' }).addTo(map);
+
+        // ── CAPAS ──
+
+        // 1) SATELITAL — La clave de la mejora:
+        //    • Capa base: ESRI WorldImagery (foto aérea de alta resolución de Cuautla)
+        //    • Capa de etiquetas: ESRI World_Boundaries_and_Places
+        //      Esta es la capa oficial de ESRI para nombres sobre satelital:
+        //      - Texto con sombra suave, sin fondo blanco sólido
+        //      - Nombres de calles, colonias, "Cuautla", "Morelos", parques
+        //      - Diseñada específicamente para superponerse a WorldImagery
+        const tileSat = L.tileLayer(
+            'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+            { maxZoom: 19, attribution: '© Esri, Maxar, Earthstar Geographics' }
+        );
+        const tileLabels = L.tileLayer(
+            'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',
+            { maxZoom: 19, opacity: 1, attribution: '© Esri' }
+        );
+
+        // 2) MAPA LIMPIO — CartoDB Positron
+        //    Fondo casi blanco ultra minimalista, texto muy legible.
+        //    Estándar mundial para dashboards de datos — marcadores y rutas
+        //    destacan perfectamente sin distracción visual.
+        const tileTopo = L.tileLayer(
+            'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',
+            { maxZoom: 20, attribution: '© CartoDB, © OpenStreetMap contributors', subdomains: 'abcd' }
+        );
+
+        // 3) CALLES — CartoDB Voyager
+        //    El más similar a Google Maps: jerarquía de calles con colores,
+        //    nombres completos en español, parques y ríos. Gratis, sin API key.
+        const tileStreet = L.tileLayer(
+            'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
+            { maxZoom: 20, attribution: '© CartoDB, © OpenStreetMap contributors', subdomains: 'abcd' }
+        );
+
+        // Iniciar con satelital + etiquetas ESRI
+        tileSat.addTo(map);
+        tileLabels.addTo(map);
+
+        let curLayer = 'sat';
+        function setLayer(mode, btn) {
+            document.querySelectorAll('.layer-btn').forEach(b => b.classList.remove('on'));
+            btn.classList.add('on');
+            if (curLayer === mode) return;
+            [tileSat, tileLabels, tileTopo, tileStreet].forEach(l => { if (map.hasLayer(l)) map.removeLayer(l); });
+            if (mode === 'sat') { tileSat.addTo(map); tileLabels.addTo(map); }
+            if (mode === 'ter') { tileTopo.addTo(map); }
+            if (mode === 'str') { tileStreet.addTo(map); }
+            [fxdLine, oL].forEach(l => { l.remove(); l.addTo(map); });
+            Object.values(MK).forEach(m => { m.remove(); m.addTo(map); });
+            curLayer = mode;
+        }
+
+        // ── MARCADORES por forma y color ──
+        const MK = {};
+        const SHAPES = {
+            ok: c => `<div style="width:20px;height:20px;border-radius:50%;background:${COL[c.lv]};border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;"><div style="width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.75)"></div></div>`,
+            warn: c => `<div style="width:0;height:0;border-left:11px solid transparent;border-right:11px solid transparent;border-bottom:19px solid ${COL[c.lv]};filter:drop-shadow(0 2px 4px rgba(0,0,0,.4));position:relative;"><div style="position:absolute;top:5px;left:-4px;width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.8)"></div></div>`,
+            crit: c => `<div style="width:18px;height:18px;background:${COL[c.lv]};border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.5);border-radius:3px;transform:rotate(45deg);animation:markerPulse 1.5s infinite;"></div>`,
+        };
+        const SIZES = { ok: [20, 20], warn: [22, 19], crit: [18, 18] };
+        const ANCHORS = { ok: [10, 10], warn: [11, 19], crit: [9, 9] };
+
+        C.forEach(c => {
+            const icon = L.divIcon({
+                className: '', html: SHAPES[c.lv](c),
+                iconSize: SIZES[c.lv], iconAnchor: ANCHORS[c.lv],
+                popupAnchor: [0, -ANCHORS[c.lv][1] - 4]
+            });
+            const m = L.marker([c.lat, c.lng], { icon }).addTo(map);
+            m.bindPopup(`<div class="pop"><div class="pop-ey">Contenedor EcoLoop</div><div class="pop-addr">${c.addr}</div><div class="pop-row"><div class="pop-pct" style="color:${COL[c.lv]}">${c.pct}%</div><div class="pop-chip" style="${CHIP[c.lv]}">${LBL[c.lv]}</div></div><div class="pop-type">${c.type}</div></div>`,
+                { closeButton: false, maxWidth: 210 });
+            MK[c.id] = m;
+            if (c.lv === 'crit') m.openPopup();
+        });
+
+        const fxd = C.map(c => [c.lat, c.lng]);
+        const opt = [[18.8185, -98.9592], [18.8155, -98.9612], [18.8165, -98.9548], [18.8120, -98.9528], [18.8098, -98.9560]];
+        const fxdLine = L.polyline(fxd, { color: '#72796F', weight: 2.5, dashArray: '6 5', opacity: .65 }).addTo(map);
+        const oL = L.polyline(opt, { color: '#1A6B3A', weight: 3.5, dashArray: '10 5', opacity: .95 }).addTo(map);
+
+        let rOn = true;
+        function togRte(el) { rOn = !rOn; oL.setStyle({ opacity: rOn ? .95 : 0 }); el.classList.toggle('on', rOn); }
+        function doOpt() { oL.setStyle({ opacity: .95 }); rOn = true; document.getElementById('rte-chip').classList.add('on'); map.fitBounds(L.latLngBounds(opt), { padding: [50, 50] }); }
+
+        function sw(v, btn) {
+            document.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('on'));
+            btn.classList.add('on');
+            const m = document.getElementById('munic'), ci = document.getElementById('cit');
+            if (v === 'm') { m.style.display = 'flex'; ci.classList.remove('show'); setTimeout(() => map.invalidateSize(), 50); }
+            else { m.style.display = 'none'; ci.classList.add('show'); }
+        }
+
+        let cmR = false;
+        function st(n) {
+            document.querySelectorAll('.ph-tab').forEach(t => t.classList.remove('show'));
+            document.getElementById('t-' + n).classList.add('show');
+            if (n === 'mapa' && !cmR) {
+                cmR = true;
+                const cm = L.map('cmap', { zoomControl: false, attributionControl: false }).setView([18.8150, -98.9570], 15);
+                L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}').addTo(cm);
+                L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', { opacity: .9 }).addTo(cm);
+                C.forEach(c => {
+                    const ic = L.divIcon({ className: '', html: `<div style="width:12px;height:12px;border-radius:50%;background:${COL[c.lv]};border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35)"></div>`, iconSize: [12, 12], iconAnchor: [6, 6] });
+                    L.marker([c.lat, c.lng], { icon: ic }).addTo(cm);
+                });
+                const ui = L.divIcon({ className: '', html: `<div style="width:14px;height:14px;border-radius:50%;background:#1565C0;border:3px solid #fff;box-shadow:0 0 0 5px rgba(21,101,192,.2)"></div>`, iconSize: [14, 14], iconAnchor: [7, 7] });
+                L.marker([18.8175, -98.9580], { icon: ui }).addTo(cm);
+                setTimeout(() => cm.invalidateSize(), 100);
+            }
+        }
+    </script>
+</body>
+
+</html>

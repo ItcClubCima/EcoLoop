@@ -1,0 +1,1713 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>EcoLoop — Sketch Técnico · InnovaTecNM 2026</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%231A4731'/%3E%3Cpath d='M16 6C10.5 6 6 10.5 6 16s4.5 10 10 10 10-4.5 10-10S21.5 6 16 6zm0 2c1.8 0 3.4.6 4.8 1.6L10.6 19.8C9.2 18.2 8.4 16.2 8.4 14c0-4.2 3.4-6 7.6-6zm0 16c-1.8 0-3.4-.6-4.8-1.6l10.2-10.2c1.4 1.6 2.2 3.6 2.2 5.8 0 4.2-3.4 6-7.6 6z' fill='%2352B788' opacity='.9'/%3E%3Cpath d='M14 11l4 5-4 5' stroke='%2395D5B2' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap');
+
+        :root {
+            --paper: #f0e8d0;
+            --paper2: #e8dfc4;
+            --ink: #1a1a10;
+            --faint: rgba(26, 26, 16, .10);
+            --green: #2a6e3a;
+            --green2: #1d4f2a;
+            --green3: rgba(42, 110, 58, .13);
+            --blue: #1e3a5f;
+            --orange: #8b3a10;
+            --red: #7a1e1e;
+            --yellow: #7a6010;
+            --pencil: #4a4a3a;
+            --pencil2: rgba(74, 74, 58, .38);
+            --shadow: 5px 5px 0 rgba(26, 26, 16, .16);
+            --shadow-sm: 3px 3px 0 rgba(26, 26, 16, .14);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box
+        }
+
+        html,
+        body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: var(--paper)
+        }
+
+        body {
+            font-family: 'Space Mono', monospace
+        }
+
+        canvas {
+            display: block;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%
+        }
+
+        /* paper texture */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            background-image:
+                repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(26, 26, 16, .04) 39px, rgba(26, 26, 16, .04) 40px),
+                repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(26, 26, 16, .016) 39px, rgba(26, 26, 16, .016) 40px);
+        }
+
+        /* vignette + tint */
+        body::after {
+            content: '';
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            background:
+                radial-gradient(ellipse at 15% 85%, rgba(160, 120, 40, .08) 0%, transparent 55%),
+                radial-gradient(ellipse at 85% 10%, rgba(42, 110, 58, .06) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 50%, transparent 60%, rgba(26, 26, 16, .10) 100%);
+        }
+
+        /* ── TOPBAR ── */
+        #topbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 200;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 20px;
+            background: rgba(240, 232, 208, .97);
+            backdrop-filter: blur(8px);
+            border-bottom: 2px solid var(--ink);
+            gap: 12px;
+            box-shadow: 0 1px 0 rgba(255, 255, 255, .5), 0 3px 18px rgba(26, 26, 16, .10);
+        }
+
+        #logo {
+            font-family: 'Caveat', cursive;
+            font-size: clamp(20px, 3.5vw, 30px);
+            font-weight: 700;
+            color: var(--green);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+            letter-spacing: .5px;
+        }
+
+        #logo .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--green);
+            border: 1.5px solid var(--ink);
+            animation: blink 2.8s ease-in-out infinite;
+        }
+
+        @keyframes blink {
+
+            0%,
+            100% {
+                transform: scale(1);
+                box-shadow: 0 0 0 0 rgba(42, 110, 58, .5)
+            }
+
+            50% {
+                transform: scale(.3);
+                box-shadow: 0 0 0 7px rgba(42, 110, 58, 0)
+            }
+        }
+
+        #badge {
+            font-family: 'Space Mono', monospace;
+            font-size: 8px;
+            letter-spacing: 2px;
+            color: var(--pencil2);
+            text-transform: uppercase;
+            margin-top: 2px;
+            border: 1px solid rgba(74, 74, 58, .25);
+            padding: 2px 6px;
+        }
+
+        #tabs {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+            justify-content: center
+        }
+
+        .tab {
+            font-family: 'Caveat', cursive;
+            font-size: clamp(12px, 2vw, 16px);
+            font-weight: 700;
+            letter-spacing: .4px;
+            padding: 5px 14px;
+            border: 1.5px solid var(--ink);
+            background: var(--paper);
+            color: var(--ink);
+            cursor: pointer;
+            transition: background .15s, box-shadow .12s, transform .1s, color .15s;
+            white-space: nowrap;
+            position: relative;
+            user-select: none;
+        }
+
+        .tab::after {
+            content: '';
+            position: absolute;
+            inset: 3px;
+            border: 1px dashed rgba(26, 26, 16, .12);
+            pointer-events: none
+        }
+
+        .tab.on {
+            background: var(--green);
+            color: var(--paper);
+            border-color: var(--green2);
+            box-shadow: var(--shadow-sm);
+            transform: translate(-1px, -1px)
+        }
+
+        .tab:hover:not(.on) {
+            background: var(--green3);
+            box-shadow: 2px 2px 0 rgba(26, 26, 16, .18)
+        }
+
+        .tab:active:not(.on) {
+            transform: translate(1px, 1px);
+            box-shadow: none
+        }
+
+        /* phase progress bar */
+        #pbar {
+            position: fixed;
+            top: 50px;
+            left: 0;
+            right: 0;
+            z-index: 199;
+            height: 2px;
+            background: rgba(26, 26, 16, .06);
+        }
+
+        #pfill {
+            height: 100%;
+            background: var(--green);
+            transition: width .6s cubic-bezier(.4, 0, .2, 1), background .4s
+        }
+
+        /* ── BOTTOM ── */
+        #bot {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            z-index: 200;
+            padding: 10px 20px;
+            background: rgba(240, 232, 208, .97);
+            backdrop-filter: blur(8px);
+            border-top: 2px solid var(--ink);
+            display: grid;
+            grid-template-columns: 1fr auto;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 -1px 0 rgba(255, 255, 255, .5), 0 -3px 18px rgba(26, 26, 16, .08);
+        }
+
+        #pname {
+            font-family: 'Caveat', cursive;
+            font-size: clamp(16px, 2.8vw, 24px);
+            font-weight: 700;
+            color: var(--green);
+            margin-bottom: 2px;
+            transition: color .4s, opacity .25s;
+        }
+
+        #pname.fade {
+            opacity: 0
+        }
+
+        #psub {
+            font-size: clamp(7.5px, 1.1vw, 9.5px);
+            color: var(--pencil);
+            letter-spacing: .35px;
+            line-height: 1.75;
+            transition: opacity .25s
+        }
+
+        #psub.fade {
+            opacity: 0
+        }
+
+        #hint {
+            font-family: 'Caveat', cursive;
+            font-size: 13px;
+            color: var(--pencil2);
+            text-align: right;
+            white-space: nowrap;
+            line-height: 1.7
+        }
+
+        #hint span {
+            display: block;
+            font-size: 8px;
+            font-family: 'Space Mono', monospace;
+            letter-spacing: 1.5px;
+            margin-top: 2px;
+            opacity: .5;
+            text-transform: uppercase
+        }
+
+        /* ── PANELS ── */
+        .panel {
+            position: fixed;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 200;
+            background: rgba(240, 232, 208, .98);
+            border: 1.5px solid var(--ink);
+            padding: 13px 15px;
+            box-shadow: var(--shadow);
+            transition: opacity .45s, transform .45s;
+        }
+
+        .panel::before {
+            content: '';
+            position: absolute;
+            inset: 4px;
+            border: 1px dashed rgba(26, 26, 16, .14);
+            pointer-events: none
+        }
+
+        .ptitle {
+            font-family: 'Space Mono', monospace;
+            font-size: 8.5px;
+            font-weight: 700;
+            color: var(--pencil);
+            margin-bottom: 9px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            padding-bottom: 5px;
+            border-bottom: 1px solid rgba(26, 26, 16, .12);
+        }
+
+        /* LEGEND */
+        #leg {
+            right: 14px;
+            max-width: 210px
+        }
+
+        .li {
+            display: flex;
+            align-items: flex-start;
+            gap: 7px;
+            font-family: 'Caveat', cursive;
+            font-size: 13px;
+            color: var(--ink);
+            margin-bottom: 6px;
+            line-height: 1.35;
+            cursor: default;
+            transition: opacity .18s;
+        }
+
+        .li:hover {
+            opacity: .65
+        }
+
+        .ld {
+            width: 12px;
+            height: 12px;
+            border: 1.5px solid var(--ink);
+            border-radius: 1px;
+            flex-shrink: 0;
+            margin-top: 1px;
+            transition: transform .18s;
+        }
+
+        .li:hover .ld {
+            transform: scale(1.35) rotate(8deg)
+        }
+
+        /* STATS PANEL */
+        #annopanel {
+            left: 14px;
+            min-width: 162px;
+            opacity: 0;
+            pointer-events: none
+        }
+
+        #annopanel.vis {
+            opacity: 1;
+            pointer-events: auto
+        }
+
+        .ar {
+            margin-bottom: 10px
+        }
+
+        .al {
+            font-family: 'Space Mono', monospace;
+            font-size: 8px;
+            color: var(--pencil);
+            letter-spacing: 1.5px;
+            margin-bottom: 3px;
+            text-transform: uppercase
+        }
+
+        .av {
+            font-family: 'Caveat', cursive;
+            font-size: 24px;
+            font-weight: 700;
+            line-height: 1
+        }
+
+        .ab {
+            height: 4px;
+            background: rgba(26, 26, 16, .07);
+            border: 1px solid rgba(26, 26, 16, .13);
+            margin-top: 5px;
+            border-radius: 1px;
+            overflow: hidden
+        }
+
+        .af {
+            height: 100%;
+            transition: width 1.8s cubic-bezier(.4, 0, .2, 1);
+            border-radius: 1px
+        }
+
+        /* ── LOADER ── */
+        #loader {
+            position: fixed;
+            inset: 0;
+            z-index: 999;
+            background: var(--paper);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: opacity .8s;
+        }
+
+        #loader.out {
+            opacity: 0;
+            pointer-events: none
+        }
+
+        #llogo {
+            font-family: 'Caveat', cursive;
+            font-size: 62px;
+            font-weight: 700;
+            color: var(--green);
+            margin-bottom: 12px;
+            animation: lpulse 1.6s ease-in-out infinite
+        }
+
+        #lbar {
+            width: 120px;
+            height: 2px;
+            background: rgba(26, 26, 16, .1);
+            margin-top: 14px;
+            position: relative;
+            overflow: hidden
+        }
+
+        #lbar::after {
+            content: '';
+            position: absolute;
+            left: -40%;
+            top: 0;
+            width: 40%;
+            height: 100%;
+            background: var(--green);
+            animation: lscan 1.1s ease-in-out infinite
+        }
+
+        @keyframes lscan {
+            0% {
+                left: -40%
+            }
+
+            100% {
+                left: 140%
+            }
+        }
+
+        #lsub {
+            font-family: 'Space Mono', monospace;
+            font-size: 9px;
+            letter-spacing: 3px;
+            color: var(--pencil2);
+            text-transform: uppercase
+        }
+
+        @keyframes lpulse {
+
+            0%,
+            100% {
+                opacity: .4;
+                transform: scale(.95)
+            }
+
+            50% {
+                opacity: 1;
+                transform: scale(1)
+            }
+        }
+
+        /* ── CORNER STAMP ── */
+        #stamp {
+            position: fixed;
+            top: 58px;
+            right: 14px;
+            z-index: 190;
+            font-family: 'Space Mono', monospace;
+            font-size: 7px;
+            letter-spacing: 1.5px;
+            color: var(--pencil2);
+            text-transform: uppercase;
+            text-align: right;
+            border: 1px solid rgba(74, 74, 58, .18);
+            padding: 4px 7px;
+            background: rgba(240, 232, 208, .7);
+            pointer-events: none;
+            opacity: .7;
+        }
+
+        /* ── BACK BUTTON ── */
+        #back-btn {
+            font-family: 'Caveat', cursive;
+            font-size: clamp(12px, 2vw, 15px);
+            font-weight: 700;
+            letter-spacing: .4px;
+            padding: 5px 14px;
+            border: 1.5px solid var(--ink);
+            background: var(--paper);
+            color: var(--ink);
+            cursor: pointer;
+            transition: background .15s, box-shadow .12s, transform .1s, color .15s;
+            white-space: nowrap;
+            position: relative;
+            user-select: none;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+        #back-btn::after {
+            content: '';
+            position: absolute;
+            inset: 3px;
+            border: 1px dashed rgba(26, 26, 16, .12);
+            pointer-events: none;
+        }
+        #back-btn:hover {
+            background: var(--green3);
+            box-shadow: 2px 2px 0 rgba(26, 26, 16, .18);
+        }
+        #back-btn:active {
+            transform: translate(1px, 1px);
+            box-shadow: none;
+        }
+        #back-btn svg {
+            width: 14px;
+            height: 14px;
+            stroke: currentColor;
+            stroke-width: 2;
+            fill: none;
+        }
+
+        /* ═══════════════════════════════════════════════════════
+           FULL RESPONSIVE CSS — ALL DEVICES
+           ═══════════════════════════════════════════════════════ */
+
+        /* ── Safe-area insets for iPhones with notch / Dynamic Island ── */
+        @supports (padding: env(safe-area-inset-top)) {
+            #topbar {
+                padding-top: calc(10px + env(safe-area-inset-top));
+                padding-left: calc(20px + env(safe-area-inset-left));
+                padding-right: calc(20px + env(safe-area-inset-right));
+            }
+            #bot {
+                padding-bottom: calc(10px + env(safe-area-inset-bottom));
+                padding-left: calc(20px + env(safe-area-inset-left));
+                padding-right: calc(20px + env(safe-area-inset-right));
+            }
+            #leg { right: calc(14px + env(safe-area-inset-right)); }
+            #annopanel { left: calc(14px + env(safe-area-inset-left)); }
+            #stamp { right: calc(14px + env(safe-area-inset-right)); }
+        }
+
+        /* ── Reduce motion for accessibility ── */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        /* ── Touch devices: larger tap targets ── */
+        @media (hover: none) and (pointer: coarse) {
+            .tab {
+                min-height: 44px;
+                min-width: 44px;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                padding: 8px 16px;
+            }
+            .li {
+                min-height: 36px;
+                padding: 4px 0;
+            }
+        }
+
+        /* ═══════════════════════════════════════
+           LARGE DESKTOP  (> 1600px)
+           ═══════════════════════════════════════ */
+        @media (min-width: 1601px) {
+            #topbar { padding: 12px 32px; }
+            #logo { font-size: 32px; gap: 10px; }
+            #badge { font-size: 9px; letter-spacing: 2.5px; padding: 3px 8px; }
+            .tab { font-size: 18px; padding: 7px 20px; }
+            #bot { padding: 14px 32px; gap: 16px; }
+            #pname { font-size: 26px; }
+            #psub { font-size: 10.5px; }
+            #hint { font-size: 15px; }
+            #leg { max-width: 260px; right: 20px; }
+            .li { font-size: 15px; gap: 9px; }
+            .ld { width: 14px; height: 14px; }
+            #annopanel { left: 20px; min-width: 190px; }
+            .av { font-size: 28px; }
+            .al { font-size: 9px; }
+            #stamp { font-size: 8px; }
+        }
+
+        /* ═══════════════════════════════════════
+           STANDARD DESKTOP  (1200–1600px)
+           Default styles apply — no overrides needed
+           ═══════════════════════════════════════ */
+
+        /* ═══════════════════════════════════════
+           SMALL LAPTOP  (1024–1200px)
+           ═══════════════════════════════════════ */
+        @media (max-width: 1200px) {
+            #topbar { padding: 9px 16px; gap: 10px; }
+            #logo { font-size: 26px; }
+            #badge { font-size: 7px; padding: 2px 5px; }
+            .tab { font-size: 14px; padding: 5px 11px; }
+            #bot { padding: 9px 16px; }
+            #pname { font-size: 20px; }
+            #psub { font-size: 8.5px; line-height: 1.65; }
+            #hint { font-size: 12px; }
+            #hint span { font-size: 7px; }
+            #leg { max-width: 190px; right: 12px; }
+            .li { font-size: 12px; margin-bottom: 5px; }
+            .ld { width: 11px; height: 11px; }
+            .ptitle { font-size: 7.5px; letter-spacing: 1.8px; }
+            #annopanel { left: 12px; min-width: 148px; }
+            .av { font-size: 22px; }
+            .al { font-size: 7.5px; }
+            #stamp { font-size: 6.5px; top: 54px; }
+        }
+
+        /* ═══════════════════════════════════════
+           TABLET LANDSCAPE  (768–1024px)
+           ═══════════════════════════════════════ */
+        @media (max-width: 1024px) {
+            #topbar {
+                padding: 8px 14px;
+                gap: 8px;
+                flex-wrap: wrap;
+            }
+            #logo { font-size: 24px; }
+            #badge { font-size: 6.5px; letter-spacing: 1.5px; }
+            #tabs { gap: 4px; }
+            .tab { font-size: 13px; padding: 5px 10px; }
+            #bot { padding: 8px 14px; gap: 10px; }
+            #pname { font-size: 18px; }
+            #psub { font-size: 8px; line-height: 1.6; }
+            #hint { font-size: 11px; }
+            #hint span { font-size: 7px; }
+            #leg {
+                max-width: 175px;
+                right: 10px;
+                padding: 10px 12px;
+            }
+            .li { font-size: 11.5px; gap: 6px; margin-bottom: 4px; }
+            .ld { width: 10px; height: 10px; }
+            #annopanel {
+                left: 10px;
+                min-width: 140px;
+                padding: 10px 12px;
+            }
+            .av { font-size: 20px; }
+            .al { font-size: 7px; }
+            #stamp { font-size: 6px; top: 52px; padding: 3px 6px; }
+            #pbar { top: 46px; }
+        }
+
+        /* ═══════════════════════════════════════
+           TABLET PORTRAIT  (600–768px)
+           ═══════════════════════════════════════ */
+        @media (max-width: 768px) {
+            #topbar {
+                padding: 7px 12px;
+                flex-direction: column;
+                align-items: stretch;
+                gap: 6px;
+            }
+            #topbar > div:first-child {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 8px;
+            }
+            #logo { font-size: 22px; }
+            #badge { font-size: 6px; letter-spacing: 1.2px; }
+            #tabs {
+                justify-content: stretch;
+                gap: 4px;
+            }
+            .tab {
+                flex: 1;
+                text-align: center;
+                font-size: 12px;
+                padding: 6px 8px;
+            }
+            #pbar { top: auto; }
+            #bot {
+                padding: 8px 12px;
+                grid-template-columns: 1fr auto;
+                gap: 8px;
+            }
+            #pname { font-size: 16px; }
+            #psub { font-size: 7.5px; line-height: 1.55; }
+            #hint { font-size: 10px; }
+            #hint span { font-size: 6.5px; }
+            /* Side panels become semi-transparent overlays */
+            #leg {
+                max-width: 165px;
+                right: 8px;
+                padding: 9px 10px;
+                background: rgba(240, 232, 208, .94);
+                font-size: 11px;
+            }
+            .li { font-size: 11px; margin-bottom: 3px; }
+            #annopanel {
+                left: 8px;
+                min-width: 130px;
+                padding: 9px 10px;
+                background: rgba(240, 232, 208, .94);
+            }
+            .av { font-size: 18px; }
+            #stamp { display: none; }
+        }
+
+        /* ═══════════════════════════════════════
+           LARGE PHONE  (480–600px)
+           ═══════════════════════════════════════ */
+        @media (max-width: 600px) {
+            #topbar {
+                padding: 6px 10px;
+                gap: 5px;
+            }
+            #logo { font-size: 20px; gap: 6px; }
+            #logo .dot { width: 8px; height: 8px; }
+            #badge { font-size: 5.5px; letter-spacing: 1px; padding: 2px 4px; }
+            #tabs { gap: 3px; }
+            .tab {
+                font-size: 11px;
+                padding: 6px 7px;
+                flex: 1;
+                min-height: 38px;
+            }
+            #bot {
+                padding: 7px 10px;
+                grid-template-columns: 1fr;
+                gap: 4px;
+            }
+            #pname { font-size: 14px; }
+            #psub {
+                font-size: 7px;
+                line-height: 1.5;
+                max-height: 2.6em;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                display: -webkit-box;
+                -webkit-line-clamp: 2;
+                -webkit-box-orient: vertical;
+            }
+            #hint {
+                font-size: 9px;
+                text-align: left;
+                white-space: normal;
+                display: flex;
+                gap: 8px;
+                align-items: baseline;
+            }
+            #hint span {
+                display: inline;
+                font-size: 6px;
+                margin-top: 0;
+            }
+            /* Side panels hidden on phones — too small */
+            #leg,
+            #annopanel,
+            #stamp {
+                display: none;
+            }
+        }
+
+        /* ═══════════════════════════════════════
+           STANDARD PHONE / iPHONE  (375–480px)
+           ═══════════════════════════════════════ */
+        @media (max-width: 480px) {
+            #topbar {
+                padding: 5px 8px;
+                gap: 4px;
+            }
+            #topbar > div:first-child {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 2px;
+            }
+            #logo { font-size: 18px; gap: 5px; }
+            #badge { font-size: 5px; letter-spacing: .8px; }
+            #tabs { gap: 2px; }
+            .tab {
+                font-size: 10px;
+                padding: 5px 5px;
+                letter-spacing: .2px;
+                min-height: 36px;
+            }
+            .tab::after { inset: 2px; }
+            #bot { padding: 6px 8px; }
+            #pname { font-size: 13px; margin-bottom: 1px; }
+            #psub {
+                font-size: 6.5px;
+                -webkit-line-clamp: 2;
+            }
+            #hint { font-size: 8px; }
+            #hint span { font-size: 5.5px; }
+        }
+
+        /* ═══════════════════════════════════════
+           TINY / SMALL PHONE  (< 375px)
+           iPhone SE 1st gen, Galaxy Fold folded, etc.
+           ═══════════════════════════════════════ */
+        @media (max-width: 374px) {
+            #topbar {
+                padding: 4px 6px;
+                gap: 3px;
+            }
+            #logo { font-size: 16px; gap: 4px; }
+            #logo .dot { width: 7px; height: 7px; }
+            #badge { font-size: 4.5px; letter-spacing: .6px; padding: 1px 3px; }
+            #tabs { gap: 2px; }
+            .tab {
+                font-size: 9px;
+                padding: 5px 4px;
+                min-height: 34px;
+            }
+            #bot { padding: 5px 6px; gap: 3px; }
+            #pname { font-size: 12px; }
+            #psub {
+                font-size: 6px;
+                -webkit-line-clamp: 1;
+            }
+            #hint { font-size: 7px; }
+            #hint span { font-size: 5px; }
+        }
+
+        /* ═══════════════════════════════════════
+           LANDSCAPE PHONE  (short height + narrow)
+           ═══════════════════════════════════════ */
+        @media (max-height: 500px) and (orientation: landscape) {
+            #topbar {
+                padding: 4px 12px;
+                flex-direction: row;
+                flex-wrap: nowrap;
+                gap: 8px;
+            }
+            #topbar > div:first-child {
+                flex-direction: row;
+                align-items: center;
+                gap: 8px;
+            }
+            #logo { font-size: 18px; }
+            #badge { display: none; }
+            .tab {
+                font-size: 10px;
+                padding: 4px 8px;
+                min-height: 30px;
+            }
+            #bot {
+                padding: 4px 12px;
+                grid-template-columns: 1fr auto;
+                gap: 8px;
+            }
+            #pname { font-size: 13px; margin-bottom: 0; }
+            #psub {
+                font-size: 6.5px;
+                max-height: 1.4em;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+            #hint { font-size: 9px; }
+            #hint span { display: none; }
+            #leg, #annopanel, #stamp { display: none; }
+            /* Panels reposition for landscape phones */
+            .panel { display: none; }
+        }
+
+        /* ═══════════════════════════════════════
+           LANDSCAPE TABLET  (500–800px height)
+           ═══════════════════════════════════════ */
+        @media (min-height: 501px) and (max-height: 800px) and (orientation: landscape) {
+            #leg {
+                max-width: 165px;
+                padding: 8px 10px;
+                top: 55%;
+            }
+            .li { font-size: 10.5px; margin-bottom: 3px; }
+            .ld { width: 9px; height: 9px; }
+            #annopanel {
+                min-width: 130px;
+                padding: 8px 10px;
+                top: 55%;
+            }
+            .av { font-size: 18px; }
+            .al { font-size: 6.5px; }
+            .ar { margin-bottom: 6px; }
+        }
+
+        /* ═══════════════════════════════════════
+           VERY TALL PHONES  (height > 800px, width < 480px)
+           iPhone Pro Max, Samsung Ultra, etc.
+           ═══════════════════════════════════════ */
+        @media (min-height: 800px) and (max-width: 480px) {
+            #bot {
+                padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+            }
+            #pname { font-size: 14px; }
+            #psub {
+                -webkit-line-clamp: 3;
+                max-height: 3.8em;
+            }
+        }
+
+        /* ═══════════════════════════════════════
+           HIGH DPI / RETINA  (> 2x pixel ratio)
+           Sharper borders and thinner lines
+           ═══════════════════════════════════════ */
+        @media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+            #topbar { border-bottom-width: 1px; }
+            #bot { border-top-width: 1px; }
+            .panel { border-width: 1px; }
+            .tab { border-width: 1px; }
+            .ld { border-width: 1px; }
+            #badge { border-width: .5px; }
+            #stamp { border-width: .5px; }
+        }
+
+        /* ═══════════════════════════════════════
+           PRINT STYLES
+           ═══════════════════════════════════════ */
+        @media print {
+            #topbar, #bot, #leg, #annopanel, #stamp, #pbar, #loader {
+                display: none !important;
+            }
+            canvas {
+                position: static !important;
+                width: 100% !important;
+                height: auto !important;
+            }
+            body::before, body::after { display: none; }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="loader">
+        <div id="llogo">EcoLoop</div>
+        <div id="lsub">Cargando sketch técnico…</div>
+        <div id="lbar"></div>
+    </div>
+
+    <canvas id="c"></canvas>
+
+    <div id="pbar">
+        <div id="pfill" style="width:33%"></div>
+    </div>
+
+    <div id="topbar">
+        <div style="display:flex;align-items:center;gap:12px">
+            <a id="back-btn" href="../index.html" title="Volver al inicio">
+                <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                Volver
+            </a>
+            <div>
+                <div id="logo">
+                    <div class="dot"></div>EcoLoop
+                </div>
+                <div id="badge">InnovaTecNM 2026 · Sostenibilidad Ambiental</div>
+            </div>
+        </div>
+        <div id="tabs">
+            <button class="tab on" onclick="go(0)">① PROTOTIPO</button>
+            <button class="tab" onclick="go(1)">② ECOSENSOR</button>
+            <button class="tab" onclick="go(2)">③ PILOTO</button>
+        </div>
+    </div>
+
+    <div id="stamp">EcoSensor v1.0<br>Cuautla, Morelos</div>
+
+    <div id="bot">
+        <div>
+            <div id="pname">FASE 01 — Prototipo Actual</div>
+            <div id="psub">ESP32 DevKit v1 · HC-SR04 (nivel) · Reed KY-025 (apertura) · OLED 0.96" · Protoboard · Dupont
+            </div>
+        </div>
+        <div id="hint">✏ arrastra · scroll<span>Morelos · México</span></div>
+    </div>
+
+    <div class="panel" id="leg">
+        <div class="ptitle" id="legtitle">COMPONENTES</div>
+        <div id="legitems"></div>
+    </div>
+
+    <div class="panel" id="annopanel">
+        <div class="ptitle">Estado en tiempo real</div>
+        <div class="ar">
+            <div class="al">Llenado prom.</div>
+            <div class="av" style="color:#2a6e3a">58%</div>
+            <div class="ab">
+                <div class="af" style="width:0%;background:#2a6e3a" data-w="58"></div>
+            </div>
+        </div>
+        <div class="ar">
+            <div class="al">Batería prom.</div>
+            <div class="av" style="color:#7a6010">74%</div>
+            <div class="ab">
+                <div class="af" style="width:0%;background:#8b7010" data-w="74"></div>
+            </div>
+        </div>
+        <div class="ar">
+            <div class="al">LoRa RSSI</div>
+            <div class="av" style="color:#1e3a5f">-98 dBm</div>
+            <div class="ab">
+                <div class="af" style="width:0%;background:#1e3a5f" data-w="78"></div>
+            </div>
+        </div>
+        <div class="ar">
+            <div class="al">Sensores activos</div>
+            <div class="av" style="color:#8b3a10">5 / 5</div>
+        </div>
+        <div class="ar">
+            <div class="al">kg reciclados hoy</div>
+            <div class="av" style="color:#2a6e3a">124 kg</div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script>
+        // ═══════════════════════════════════════
+        // RENDERER
+        // ═══════════════════════════════════════
+        const canvas = document.getElementById('c');
+        const R = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+        R.setPixelRatio(Math.min(devicePixelRatio, 2));
+        R.setClearColor(0xf0e8d0, 1);
+        const scene = new THREE.Scene();
+        scene.fog = new THREE.Fog(0xf0e8d0, 28, 56);
+        const cam = new THREE.PerspectiveCamera(46, innerWidth / innerHeight, .01, 300);
+        cam.position.set(0, 5, 13); cam.lookAt(0, .6, 0);
+        function resize() { R.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix() }
+        resize(); window.addEventListener('resize', resize);
+        scene.add(new THREE.AmbientLight(0xf0e8d0, 1.4));
+        const dir = new THREE.DirectionalLight(0xeee4d0, .5); dir.position.set(5, 10, 7); scene.add(dir);
+        const dir2 = new THREE.DirectionalLight(0xd0e8f0, .18); dir2.position.set(-4, 3, -3); scene.add(dir2);
+
+        // ═══════════════════════════════════════
+        // COLORS
+        // ═══════════════════════════════════════
+        const INK = 0x1a1a10, FAINT = 0xbbbbaa, GREEN = 0x2a6e3a, GREEN2 = 0x1d4f2a,
+            BLUE = 0x1e3a5f, ORANGE = 0x8b3a10, RED = 0x7a1e1e, YELLOW = 0x7a6010,
+            GRAY = 0x666655, PENCIL = 0x4a4a3a, PURPLE = 0x5a2d7a;
+
+        // ═══════════════════════════════════════
+        // PRIMITIVES
+        // ═══════════════════════════════════════
+        const lm = (col, op = 1, dash = false) => {
+            if (dash) return new THREE.LineDashedMaterial({ color: col, opacity: op, transparent: op < 1, dashSize: .09, gapSize: .06 });
+            return new THREE.LineBasicMaterial({ color: col, opacity: op, transparent: op < 1 });
+        };
+        const pm = (col, sz = .04) => new THREE.PointsMaterial({ color: col, size: sz, transparent: true, opacity: .75 });
+
+        function box(w, h, d, x, y, z, col, op = 1) {
+            const m = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(w, h, d)), lm(col, op));
+            m.position.set(x, y, z); return m;
+        }
+        function cyl(r, h, x, y, z, col, segs = 12, op = 1) {
+            const m = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.CylinderGeometry(r, r, h, segs)), lm(col, op));
+            m.position.set(x, y, z); return m;
+        }
+        function ln(a, b, col, op = 1, dash = false) {
+            const g = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(...a), new THREE.Vector3(...b)]);
+            const line = new THREE.Line(g, lm(col, op, dash));
+            if (dash) line.computeLineDistances();
+            return line;
+        }
+        function arc(cx, cy, cz, r, a0, a1, col, op = .7, n = 18) {
+            const pts = [];
+            for (let i = 0; i <= n; i++) { const a = a0 + (a1 - a0) * (i / n); pts.push(new THREE.Vector3(cx + Math.cos(a) * r, cy, cz + Math.sin(a) * r)); }
+            return new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), lm(col, op));
+        }
+        function dots(flat, col, sz = .03) {
+            const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(flat), 3));
+            return new THREE.Points(g, pm(col, sz));
+        }
+        function hatch(x, y, z, w, d, col, op = .1, step = .14) {
+            const g = new THREE.Group(); const cnt = Math.ceil((w + d) / step);
+            for (let i = 0; i < cnt; i++) {
+                const t = i * step - w * .5;
+                const x0 = x + t, x1 = x + t - d, z0 = z - d * .5, z1 = z + d * .5;
+                const ax = Math.max(x - w * .5, Math.min(x + w * .5, x0));
+                const bx = Math.max(x - w * .5, Math.min(x + w * .5, x1));
+                const az = ax === x0 ? z0 : z0 + (z1 - z0) * (ax - x0) / (x1 - x0);
+                const bz = bx === x1 ? z1 : z0 + (z1 - z0) * (bx - x0) / (x1 - x0);
+                if (Math.abs(ax - bx) > .001 || Math.abs(az - bz) > .001) g.add(ln([ax, y, az], [bx, y, bz], col, op));
+            } return g;
+        }
+        function cross(x, y, z, r, col, op = .4) {
+            const g = new THREE.Group();
+            g.add(arc(x, y, z, r, 0, Math.PI * 2, col, op, 20));
+            g.add(ln([x - r * .22, y, z], [x + r * .22, y, z], col, op * .7));
+            g.add(ln([x, y, z - r * .22], [x, y, z + r * .22], col, op * .7));
+            return g;
+        }
+
+        function grid() {
+            const g = new THREE.Group();
+            const G = new THREE.GridHelper(34, 68, FAINT, FAINT); G.position.y = -2.3; G.material.opacity = .12; G.material.transparent = true; g.add(G);
+            const G2 = new THREE.GridHelper(34, 14, PENCIL, PENCIL); G2.position.y = -2.29; G2.material.opacity = .06; G2.material.transparent = true; g.add(G2);
+            return g;
+        }
+
+        // ══════════════════════════════════════════
+        // LABEL SPRITES
+        // ══════════════════════════════════════════
+        function labelSprite(text, col, sz = .42) {
+            const W = 512, H = 108;
+            const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+            const ctx = cv.getContext('2d');
+            const hx = '#' + col.toString(16).padStart(6, '0');
+            ctx.fillStyle = 'rgba(240,232,208,0.92)';
+            rr(ctx, 0, 0, W, H, 9); ctx.fill();
+            ctx.fillStyle = hx; ctx.globalAlpha = .9;
+            rr(ctx, 0, 0, 6, H, 9); ctx.fill();
+            ctx.globalAlpha = 1;
+            ctx.strokeStyle = hx; ctx.lineWidth = 2.5;
+            rr(ctx, 2, 2, W - 4, H - 4, 7); ctx.stroke();
+            ctx.setLineDash([6, 5]); ctx.lineWidth = 1; ctx.globalAlpha = .3;
+            rr(ctx, 9, 7, W - 18, H - 14, 5); ctx.stroke();
+            ctx.setLineDash([]); ctx.globalAlpha = 1;
+            ctx.font = '700 27px "Courier New",monospace';
+            ctx.fillStyle = hx; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+            ctx.fillText(text, 20, H / 2);
+            const tex = new THREE.CanvasTexture(cv);
+            const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, opacity: .96, depthTest: false });
+            const sp = new THREE.Sprite(mat); sp.scale.set(sz * 3.2, sz * .76, 1); sp.renderOrder = 10;
+            return sp;
+        }
+        function rr(ctx, x, y, w, h, r) {
+            ctx.beginPath(); ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y);
+            ctx.quadraticCurveTo(x + w, y, x + w, y + r); ctx.lineTo(x + w, y + h - r);
+            ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h); ctx.lineTo(x + r, y + h);
+            ctx.quadraticCurveTo(x, y + h, x, y + h - r); ctx.lineTo(x, y + r);
+            ctx.quadraticCurveTo(x, y, x + r, y); ctx.closePath();
+        }
+        function addLabel(g, text, x, y, z, col = INK, sz = .42) {
+            const sp = labelSprite(text, col, sz); sp.position.set(x, y, z); g.add(sp);
+        }
+        function leader(g, from, to, col, op = .7) {
+            g.add(ln(from, to, col, op, true));
+            g.add(cross(to[0], to[1], to[2], .035, col, op * .8));
+        }
+
+        // ═══════════════════════════════════════════════════
+        // ANIMATED ELEMENTS registry
+        // ═══════════════════════════════════════════════════
+        const animatedArcs = [];   // {arcs:[mesh,...], phase, baseOp, speed, offset}
+        const pulseLEDs = [];      // {mesh, baseOp, speed, offset}
+        const floatingDots = [];   // {mesh, speed, amp, offset}
+
+        function makeUltrasonicRing(cx, cy, cz, rBase, a0, a1, col, phase, speed = 1.4, offset = 0) {
+            const rings = [];
+            [0, 1, 2].forEach((i) => {
+                const r = rBase + i * .14;
+                const a = arc(cx, cy, cz, r, a0, a1, col, .05, 12);
+                rings.push(a);
+            });
+            animatedArcs.push({ arcs: rings, phase, speed, offset, cx, cy, cz, a0, a1, col });
+            return rings;
+        }
+
+        // ════════════════════════════════════════════════════════
+        // PHASE 0 — PROTOTIPO ACTUAL
+        // ESP32 + 1× HC-SR04 (nivel) + Reed KY-025 (apertura) + OLED
+        // ════════════════════════════════════════════════════════
+        function Phase0() {
+            const g = new THREE.Group();
+            g.add(grid());
+
+            // ── PROTOBOARD ──
+            const PB = new THREE.Group(); PB.position.set(0, 0, 0);
+            PB.add(box(5.6, .18, 2.4, 0, 0, 0, PENCIL, .82));
+            PB.add(hatch(0, .09, 0, 5.6, 2.4, PENCIL, .065, .18));
+            for (let i = 0; i < 2; i++) { const z = -1.1 + i * 1.3; PB.add(ln([-2.75, .1, z], [2.75, .1, z], RED, .32)); }
+            const hf = []; for (let row = 0; row < 9; row++)for (let c = 0; c < 28; c++)
+                hf.push(-2.52 + c * .185, .11, -1.12 + row * .22 + .04);
+            PB.add(dots(hf, PENCIL, .02));
+            g.add(PB);
+            addLabel(g, 'Protoboard 830 pts', 0, -.7, 0, PENCIL, .4);
+
+            // ── ESP32 DevKit v1 ──
+            const ESP = new THREE.Group(); ESP.position.set(-.5, .22, -.1);
+            ESP.add(box(1.4, .08, .8, 0, 0, 0, GREEN, .95));
+            ESP.add(hatch(0, .04, 0, 1.4, .8, GREEN, .07, .12));
+            ESP.add(box(.54, .13, .54, 0, .1, .05, GREEN2, .97));
+            ESP.add(box(.08, .02, .27, 0, .09, .42, GRAY, .7));
+            ESP.add(box(.22, .12, .18, 0, .09, -.46, GRAY, .88));
+            [-.56, .56].forEach(bx => ESP.add(box(.1, .12, .1, bx, .08, -.3, INK, .88)));
+            // LED animado
+            const led = cyl(.032, .065, .48, .092, .3, GREEN, 8, .95);
+            ESP.add(led);
+            pulseLEDs.push({ mesh: led, baseOp: .5, speed: 2.2, offset: 0, col: GREEN });
+            for (let i = 0; i < 5; i++) { ESP.add(box(.036, .22, .036, -.62, .03, -.34 + i * .17, YELLOW, .85)); ESP.add(box(.036, .22, .036, .62, .03, -.34 + i * .17, YELLOW, .85)); }
+            g.add(ESP);
+            addLabel(g, 'ESP32 DevKit v1', -.5, 1.1, -.1, GREEN, .5);
+            leader(g, [-.5, 1.05, -.1], [-.5, .35, -.1], GREEN, .5);
+            addLabel(g, 'MCU · WiFi · BT · $130 MXN', -.5, -.6, -.1, GREEN, .4);
+
+            // ── HC-SR04 × 1 (nivel de llenado) ──
+            const HC = new THREE.Group(); HC.position.set(-2.4, .22, -.5);
+            HC.add(box(1.55, .065, .85, 0, 0, 0, BLUE, .9));
+            HC.add(hatch(0, .033, 0, 1.55, .85, BLUE, .06, .13));
+            // dos transductores (así es el HC-SR04 físicamente: TX + RX)
+            [-.38, .38].forEach(ox => {
+                HC.add(cyl(.19, .22, ox, .16, 0, BLUE, 14, .97));
+                HC.add(cyl(.12, .15, ox, .16, 0, BLUE, 8, .42));
+                HC.add(cross(ox, .16, 0, .055, BLUE, .45));
+            });
+            for (let i = 0; i < 4; i++)HC.add(box(.033, .22, .033, -.2 + i * .14, -.13, 0, YELLOW, .88));
+            g.add(HC);
+            addLabel(g, 'HC-SR04', -2.4, 1.1, -.5, BLUE, .48);
+            leader(g, [-2.4, 1.05, -.5], [-2.4, .35, -.5], BLUE, .5);
+            // ondas ultrasónicas animadas
+            const wr = makeUltrasonicRing(-2.4, .35, -.5, .22, Math.PI * .55, Math.PI * 1.45, BLUE, 0, 1.3, 0);
+            wr.forEach(a => g.add(a));
+            addLabel(g, 'Nivel de llenado · $45 MXN', -2.4, -.6, -.5, BLUE, .42);
+
+            // ── REED SWITCH KY-025 (apertura tapa) ──
+            const REED = new THREE.Group(); REED.position.set(2.2, .22, .5);
+            REED.add(box(.68, .18, .16, 0, 0, 0, INK, .88));
+            REED.add(cyl(.03, .12, -.24, .085, 0, INK, 6, .85));
+            REED.add(cyl(.03, .12, .24, .085, 0, INK, 6, .85));
+            REED.add(box(.17, .045, .065, 0, .09, 0, PENCIL, .7));
+            // imán pequeño
+            REED.add(cyl(.06, .1, .38, .09, 0, RED, 8, .72));
+            for (let i = 0; i < 3; i++)REED.add(box(.03, .18, .03, -.14 + i * .15, -.12, 0, YELLOW, .88));
+            g.add(REED);
+            addLabel(g, 'Reed KY-025', 2.2, 1.1, .5, INK, .46);
+            leader(g, [2.2, 1.05, .5], [2.2, .35, .5], INK, .5);
+            addLabel(g, 'Apertura tapa · $55 MXN', 2.2, -.6, .5, INK, .42);
+
+            // ── OLED 0.96" ──
+            const OLED = new THREE.Group(); OLED.position.set(1.2, .22, -.7);
+            OLED.add(box(.62, .07, .55, 0, 0, 0, PENCIL, .88));
+            OLED.add(box(.5, .06, .42, 0, .065, 0, INK, .97));
+            OLED.add(hatch(0, .076, 0, .5, .42, BLUE, .09, .08));
+            for (let row = 0; row < 4; row++)OLED.add(ln([-.22, .072, -.16 + row * .11], [.22, .072, -.16 + row * .11], BLUE, .36));
+            for (let i = 0; i < 4; i++)OLED.add(box(.033, .18, .033, -.09 + i * .06, -.12, .0, YELLOW, .85));
+            g.add(OLED);
+            addLabel(g, 'OLED 0.96" I²C', 1.2, 1.1, -.7, PENCIL, .46);
+            leader(g, [1.2, 1.05, -.7], [1.2, .35, -.7], PENCIL, .5);
+            addLabel(g, '128×64 px', 1.2, -.6, -.7, PENCIL, .38);
+
+            // ── Dupont wires ──
+            const wc = [RED, GREEN2, BLUE, YELLOW, ORANGE, PURPLE];
+            for (let i = 0; i < 6; i++) {
+                const y = .25 + i * .04;
+                g.add(ln([-.5 + .25 * i, y, -.1], [-.5 + .25 * i - .85, y + .1, -.5], wc[i], .38));
+                if (i < 4) g.add(ln([-.5 + .25 * i, y, -.1], [-.5 + .25 * i + 1.2, y + .07, .5], wc[(i + 2) % 6], .32));
+            }
+
+            // ── anotación voltaje ──
+            g.add(ln([-6.4, -2.3, 0], [-6.4, 1.2, 0], PENCIL, .15, true));
+            g.add(ln([-6.42, -2.3, 0], [-6.38, -2.3, 0], PENCIL, .28));
+            g.add(ln([-6.42, 1.2, 0], [-6.38, 1.2, 0], PENCIL, .28));
+            addLabel(g, '3.3V lógica', -.5, -1.2, -.1, PENCIL, .34);
+
+            // data dots flotantes
+            const dpts = []; for (let i = 0; i < 70; i++)dpts.push(-2.4 + (Math.random() - .5) * 5, .5 + Math.random() * 1.4, (Math.random() - .5) * 2);
+            const ddots = dots(dpts, GREEN, .036); g.add(ddots);
+            floatingDots.push({ mesh: ddots, speed: .6, amp: .12, offset: 0 });
+
+            g.add(box(20, .03, 12, 0, -2.3, 0, PENCIL, .16));
+            return g;
+        }
+
+        // ════════════════════════════════════════════════════════
+        // PHASE 1 — ECOSENSOR COMPLETO
+        // ESP32 + HC-SR04 + Reed + LoRa Ra-02 + NFC PN532
+        // + LiPo 2500mAh + TP4056 + Caja IP65
+        // ════════════════════════════════════════════════════════
+        function Phase1() {
+            const g = new THREE.Group();
+            g.add(grid());
+
+            // ── CAJA IP65 ──
+            const BOX = new THREE.Group(); BOX.position.set(0, 0, 0);
+            BOX.add(box(3.8, .22, 2.6, 0, 0, 0, INK, .9));
+            BOX.add(box(3.8, .18, 2.6, 0, 1.8, 0, INK, .86));
+            BOX.add(hatch(0, .09, 0, 3.8, 2.6, PENCIL, .055, .2));
+            BOX.add(hatch(0, 1.89, 0, 3.8, 2.6, PENCIL, .045, .22));
+            [[-1.9, -1.3], [1.9, -1.3], [-1.9, 1.3], [1.9, 1.3]].forEach(([bx, bz]) => {
+                BOX.add(ln([bx, 0, bz], [bx, 1.8, bz], INK, .7));
+            });
+            BOX.add(ln([-1.9, 1.8, -1.3], [1.9, 1.8, -1.3], INK, .52));
+            BOX.add(box(.55, .04, .28, 1.3, 1.85, .9, PENCIL, .52));
+            g.add(BOX);
+            addLabel(g, 'Caja IP65 · Intemperie', 0, 2.65, 0, PENCIL, .52);
+            addLabel(g, '$215 MXN x2', 0, 3.18, 0, PENCIL, .38);
+
+            // ── PCB ──
+            const PCB = new THREE.Group(); PCB.position.set(0, .3, .1);
+            PCB.add(box(3.3, .06, 2.1, 0, 0, 0, GREEN, .9));
+            PCB.add(hatch(0, .03, 0, 3.3, 2.1, GREEN, .045, .16));
+            for (let r = 0; r < 4; r++)PCB.add(ln([-1.6, .03, -.9 + r * .6], [1.6, .03, -.9 + r * .6], GREEN2, .11));
+            g.add(PCB);
+
+            // ── ESP32 ──
+            const ESP = new THREE.Group(); ESP.position.set(-1.1, .42, -.3);
+            ESP.add(box(1.35, .09, .75, 0, 0, 0, GREEN, .95));
+            ESP.add(hatch(0, .045, 0, 1.35, .75, GREEN, .07, .12));
+            ESP.add(box(.54, .14, .54, 0, .115, .04, GREEN2, .97));
+            ESP.add(box(.075, .025, .27, 0, .105, .4, GRAY, .7));
+            ESP.add(box(.2, .12, .16, 0, .1, -.42, GRAY, .88));
+            [-.54, .54].forEach(bx => ESP.add(box(.1, .12, .1, bx, .08, -.28, INK, .88)));
+            const led2 = cyl(.03, .065, .46, .095, .28, GREEN, 8, .92);
+            ESP.add(led2); pulseLEDs.push({ mesh: led2, baseOp: .45, speed: 2.4, offset: .8, col: GREEN });
+            for (let i = 0; i < 5; i++) { ESP.add(box(.034, .2, .034, -.6, .025, -.3 + i * .16, YELLOW, .88)); ESP.add(box(.034, .2, .034, .6, .025, -.3 + i * .16, YELLOW, .88)); }
+            g.add(ESP);
+            addLabel(g, 'ESP32 DevKit v1', -1.1, 1.65, -.3, GREEN, .5);
+            leader(g, [-1.1, 1.6, -.3], [-1.1, .6, -.3], GREEN, .5);
+            addLabel(g, 'MCU · WiFi · BT · $130', -1.1, -1.55, -.3, GREEN, .42);
+
+            // ── HC-SR04 × 1 ──
+            const HC1p = new THREE.Group(); HC1p.position.set(-1.1, .42, -.92);
+            HC1p.add(box(1.3, .06, .35, 0, 0, 0, BLUE, .88));
+            [-.3, .3].forEach(ox => { HC1p.add(cyl(.1, .18, ox, .14, 0, BLUE, 12, .96)); HC1p.add(cyl(.065, .12, ox, .14, 0, BLUE, 8, .42)); });
+            for (let i = 0; i < 4; i++)HC1p.add(box(.03, .18, .03, -.16 + i * .11, -.11, 0, YELLOW, .85));
+            g.add(HC1p);
+            addLabel(g, 'HC-SR04 · $45', -1.1, 1.65, -.92, BLUE, .44);
+            leader(g, [-1.1, 1.6, -.92], [-1.1, .62, -.92], BLUE, .48);
+            addLabel(g, 'Nivel llenado', -1.1, -1.55, -.92, BLUE, .38);
+            const wr2 = makeUltrasonicRing(-1.1, .55, -.92, .16, -Math.PI * .4, Math.PI * .4, BLUE, 1, 1.5, .2);
+            wr2.forEach(a => g.add(a));
+
+            // ── Reed KY-025 ──
+            const REED = new THREE.Group(); REED.position.set(1.4, .42, -.7);
+            REED.add(box(.65, .18, .15, 0, 0, 0, INK, .88));
+            REED.add(cyl(.03, .12, -.22, .085, 0, INK, 6, .85));
+            REED.add(cyl(.03, .12, .22, .085, 0, INK, 6, .85));
+            REED.add(box(.16, .045, .06, 0, .09, 0, PENCIL, .7));
+            REED.add(cyl(.06, .1, .36, .09, 0, RED, 8, .72));
+            for (let i = 0; i < 3; i++)REED.add(box(.03, .18, .03, -.14 + i * .15, -.12, 0, YELLOW, .88));
+            g.add(REED);
+            addLabel(g, 'Reed KY-025 · $55', 1.4, 1.65, -.7, INK, .44);
+            leader(g, [1.4, 1.6, -.7], [1.4, .62, -.7], INK, .5);
+            addLabel(g, 'Apertura tapa', 1.4, -1.55, -.7, INK, .38);
+
+            // ── LoRa Ra-02 SX1278 ──
+            const LORA = new THREE.Group(); LORA.position.set(.7, .42, .6);
+            LORA.add(box(1.45, .08, .82, 0, 0, 0, ORANGE, .95));
+            LORA.add(hatch(0, .04, 0, 1.45, .82, ORANGE, .07, .11));
+            LORA.add(box(1.0, .13, .55, 0, .105, 0, ORANGE, .85));
+            LORA.add(box(.5, .1, .5, .04, .155, .05, GREEN2, .9));
+            LORA.add(cyl(.055, .13, -.65, .1, 0, GRAY, 8, .9));
+            LORA.add(cyl(.035, .2, -.65, .22, 0, GRAY, 6, .8));
+            for (let i = 0; i < 8; i++) { LORA.add(box(.03, .2, .03, -.68 + i * .2, -.13, -.42, YELLOW, .85)); LORA.add(box(.03, .2, .03, -.68 + i * .2, -.13, .42, YELLOW, .85)); }
+            g.add(ln([.05, 1.9, .6], [.05, 3.2, .6], ORANGE, .88));
+            [.28, .48, .72].forEach(r => g.add(arc(.05, 3.2, .6, r, -Math.PI * .32, Math.PI * .32, ORANGE, .07 + r * .14, 10)));
+            g.add(LORA);
+            addLabel(g, 'LoRa Ra-02 SX1278', .7, 1.65, .6, ORANGE, .5);
+            leader(g, [.7, 1.6, .6], [.7, .62, .6], ORANGE, .5);
+            addLabel(g, '433MHz · 2km · $115', .7, -1.55, .6, ORANGE, .42);
+
+            // ── NFC PN532 ──
+            const NFC = new THREE.Group(); NFC.position.set(1.2, .42, .1);
+            NFC.add(box(1.55, .07, 1.55, 0, 0, 0, BLUE, .9));
+            NFC.add(hatch(0, .035, 0, 1.55, 1.55, BLUE, .05, .15));
+            [.52, .4, .28].forEach(r => NFC.add(box(r * 2, .01, r * 2, 0, .04, 0, BLUE, .26)));
+            NFC.add(box(.52, .1, .52, 0, .1, 0, BLUE, .82));
+            for (let i = 0; i < 5; i++) { NFC.add(box(.03, .2, .03, -.82 + i * .2, -.12, -.78, YELLOW, .85)); NFC.add(box(.03, .2, .03, -.82 + i * .2, -.12, .78, YELLOW, .85)); }
+            g.add(NFC);
+            addLabel(g, 'NFC PN532', 1.2, 1.65, .1, BLUE, .46);
+            leader(g, [1.2, 1.6, .1], [1.2, .62, .1], BLUE, .5);
+            addLabel(g, 'QR / NFC · $130', 1.2, -1.55, .1, BLUE, .4);
+            [.18, .32, .48].forEach(r => g.add(arc(1.2, .9, .1, r, 0, Math.PI * 2, BLUE, .1 + r * .22, 16)));
+
+            // ── LiPo 2500mAh ──
+            const LIPO = new THREE.Group(); LIPO.position.set(-.9, .42, .72);
+            LIPO.add(box(1.9, .35, .85, 0, 0, 0, YELLOW, .92));
+            LIPO.add(hatch(0, .175, 0, 1.9, .85, YELLOW, .06, .14));
+            LIPO.add(cyl(.05, .1, .82, .22, .42, YELLOW, 6, .88));
+            LIPO.add(cyl(.05, .1, -.82, .22, .42, GRAY, 6, .88));
+            LIPO.add(ln([.82, .3, .42], [.82, .52, .42], RED, .65));
+            LIPO.add(ln([-.82, .3, .42], [-.82, .52, -.42], BLUE, .6));
+            g.add(LIPO);
+            addLabel(g, 'LiPo 2500mAh 3.7V', -.9, 1.65, .72, YELLOW, .5);
+            leader(g, [-.9, 1.6, .72], [-.9, .72, .72], YELLOW, .5);
+            addLabel(g, '25-30 días · $165', -.9, -1.55, .72, YELLOW, .42);
+
+            // ── TP4056 ──
+            const TP = new THREE.Group(); TP.position.set(-.9, .42, -.72);
+            TP.add(box(.65, .09, .42, 0, 0, 0, ORANGE, .9));
+            TP.add(hatch(0, .045, 0, .65, .42, ORANGE, .07, .09));
+            TP.add(box(.38, .12, .26, 0, .105, 0, ORANGE, .82));
+            TP.add(box(.18, .1, .16, -.22, .1, 0, GRAY, .85));
+            g.add(TP);
+            addLabel(g, 'TP4056 Cargador', -.9, 1.65, -.72, ORANGE, .44);
+            leader(g, [-.9, 1.6, -.72], [-.9, .62, -.72], ORANGE, .5);
+            addLabel(g, 'Carga LiPo · $55', -.9, -1.55, -.72, ORANGE, .38);
+
+            // ── GPIO wiring ──
+            const wires = [RED, GREEN2, BLUE, YELLOW, ORANGE, PURPLE];
+            [[1.4, .62, -.7], [.7, .62, .6], [1.2, .62, .1], [-.9, .62, .72], [-.9, .62, -.72], [-1.1, .62, -.92]].forEach((t, i) => {
+                g.add(ln([-1.1, .6, -.3], t, wires[i], .38));
+            });
+
+            g.add(ln([-4.9, -2.3, 0], [-4.9, 2.6, 0], PENCIL, .15, true));
+            g.add(ln([-4.92, -2.3, 0], [-4.88, -2.3, 0], PENCIL, .26));
+            g.add(ln([-4.92, 2.6, 0], [-4.88, 2.6, 0], PENCIL, .26));
+            addLabel(g, 'COSTO TOTAL: $1,240 MXN', 0, 3.75, 0, GREEN, .56);
+
+            const asc = []; for (let i = 0; i < 65; i++)asc.push((Math.random() - .5) * 10, Math.random() * 2.5, (Math.random() - .5) * 7);
+            const ascm = dots(asc, GREEN, .019); g.add(ascm);
+            floatingDots.push({ mesh: ascm, speed: .5, amp: .09, offset: 1.2 });
+
+            g.add(box(20, .03, 13, 0, -2.3, 0, PENCIL, .16));
+            return g;
+        }
+
+        // ════════════════════════════════════════════════════════
+        // PHASE 2 — PILOTO CUAUTLA
+        // ════════════════════════════════════════════════════════
+        function Bin2(fill, fillCol, label, px, py, pz) {
+            const g = new THREE.Group(); g.position.set(px, py, pz);
+            for (let i = 0; i <= 6; i++) { const t = i / 6; const w = .9 + t * .22; const y = -1.05 + t * 2.1; g.add(box(w, .018, w, 0, y, 0, PENCIL, .12 + t * .1)); }
+            [-1.0, -.4, .3, .9, 1.05].forEach(y => { const t = (y + 1.05) / 2.1; const w = .9 + t * .22; g.add(box(w, .02, w, 0, y, 0, INK, .65)); });
+            for (let a = 0; a < 4; a++) { const ang = a / 4 * Math.PI * 2 + Math.PI / 4; const bx = Math.cos(ang) * .9 * .71, bz = Math.sin(ang) * .9 * .71; const tx = Math.cos(ang) * 1.12 * .71, tz = Math.sin(ang) * 1.12 * .71; g.add(ln([bx, -1.05, bz], [tx, 1.05, tz], INK, .72)); }
+            g.add(box(1.2, .1, 1.2, 0, 1.1, 0, INK, .88));
+            g.add(box(.38, .06, .1, 0, 1.18, -.22, GREEN, .9));
+            // EcoSensor en tapa
+            g.add(box(.7, .18, .5, 0, 1.28, 0, GREEN, .9));
+            g.add(hatch(0, 1.37, 0, .7, .5, GREEN, .07, .1));
+            // LED de estado
+            const sled = cyl(.028, .06, .24, 1.32, 0, fillCol, 8, 1); g.add(sled);
+            pulseLEDs.push({ mesh: sled, baseOp: .6, speed: fill > 0.8 ? 3.5 : 1.8, offset: Math.random() * 6, col: fillCol });
+            // antena LoRa
+            g.add(ln([0, 1.37, 0], [0, 1.95, 0], ORANGE, .8));
+            // HC-SR04 (1 solo, apunta hacia dentro del contenedor)
+            g.add(cyl(.07, .1, 0, 1.31, .22, BLUE, 10, .88));
+            // fill bar
+            const fh = fill * 1.2;
+            g.add(ln([0, 1.98, 0], [0, 1.98 + fh, 0], fillCol, .95));
+            g.add(box(.3, .03, .3, 0, 1.98 + fh, 0, fillCol, .7));
+            const sp = labelSprite(Math.round(fill * 100) + '%', fillCol, .3); sp.position.set(0, 2.68, 0); g.add(sp);
+            const nl = labelSprite(label, INK, .35); nl.position.set(0, -1.48, 0); g.add(nl);
+            [[-.35, -.35], [.35, -.35], [-.35, .35], [.35, .35]].forEach(([wx, wz]) => g.add(cyl(.085, .07, wx, -1.15, wz, INK, 8, .78)));
+            return g;
+        }
+
+        function Phase2() {
+            const g = new THREE.Group();
+            g.add(grid());
+
+            const bins = [
+                { fill: .73, col: GREEN, label: 'Calle Matamoros', x: -4, z: 2.5 },
+                { fill: .45, col: GREEN, label: 'Av. Guerrero', x: 2.8, z: 3 },
+                { fill: .88, col: RED, label: 'Mercado Cuautla', x: -.5, z: 4.5 },
+                { fill: .32, col: GREEN, label: 'Parque Revolución', x: -3.5, z: -2 },
+                { fill: .61, col: YELLOW, label: 'Palacio Municipal', x: 3.2, z: -2 },
+            ];
+            bins.forEach(b => g.add(Bin2(b.fill, b.col, b.label, b.x, -1.6, b.z)));
+
+            // ── GATEWAY LORA ──
+            const GW = new THREE.Group(); GW.position.set(-7.2, .5, -1);
+            GW.add(ln([0, -2.8, 0], [0, 3.4, 0], PENCIL, .62));
+            GW.add(box(.65, .44, .32, 0, 2.1, 0, ORANGE, .92));
+            GW.add(hatch(0, 2.32, 0, .65, .32, ORANGE, .07, .1));
+            [-.13, .13].forEach(ax => GW.add(ln([ax, 2.32, 0], [ax, 3.2, .04], ORANGE, .8)));
+            [.32, .6, .9].forEach(r => GW.add(arc(0, 2.32, 0, r, -Math.PI * .42, Math.PI * .42, ORANGE, .08 + r * .15, 12)));
+            GW.add(cyl(.13, .15, 0, -2.72, 0, PENCIL, 8, .68));
+            g.add(GW);
+            addLabel(g, 'Gateway LoRa', -7.2, 4.3, -1, ORANGE, .5);
+            addLabel(g, '433MHz · 2km alcance', -7.2, 3.78, -1, ORANGE, .4);
+
+            bins.forEach(b => g.add(ln([b.x, -.12, b.z], [-7.2, 2.6, -1], ORANGE, .16, true)));
+
+            // ── FIREBASE CLOUD ──
+            const CLD = new THREE.Group(); CLD.position.set(5, 5, -3.5);
+            [1.6, .5, .6, .5].forEach((ww, i) => { const ys = [0, .32, .22, .22]; const xs = [0, 0, -.44, .44]; CLD.add(box(ww, .55, .1, xs[i], ys[i], 0, BLUE, .23 - i * .02)); });
+            CLD.add(cyl(.28, .1, 0, -.38, 0, BLUE, 14, .3));
+            for (let i = 0; i < 3; i++)CLD.add(box(.85, .01, .05, 0, -.18 - i * .09, 0, BLUE, .16));
+            addLabel(g, 'Firebase Cloud', 5, 6.55, -3.5, BLUE, .48);
+            addLabel(g, 'Base de datos en tiempo real', 5, 6.05, -3.5, BLUE, .38);
+            g.add(CLD);
+            g.add(ln([-7.2, 3.2, -1], [5, 5, -3.5], BLUE, .13, true));
+
+            // ── DASHBOARD ──
+            const DASH = new THREE.Group(); DASH.position.set(-8.2, 2, -4.2); DASH.rotation.y = .6;
+            DASH.add(box(3.2, 2.0, .08, 0, 0, 0, GREEN, .38));
+            DASH.add(box(3.0, 1.82, .07, 0, 0, .045, PENCIL, .62));
+            DASH.add(hatch(0, .91 + .045, 0, 3.0, 1.82, PENCIL, .035, .22));
+            bins.forEach((b, i) => { const sx = (b.x + 5) / 2.5 - .6, sz = b.z / 4.5 * .55; DASH.add(box(.1, .015, .1, sx, -.5, sz + .045, b.col, .85)); });
+            bins.forEach((b, i) => { const bh = b.fill * .7; const bc = i === 2 ? RED : i === 4 ? YELLOW : GREEN; DASH.add(box(.22, bh, .025, -1.0 + i * .5, -.9 + bh / 2, .07, bc, .75)); });
+            DASH.add(ln([-1.1, -.75, .07], [1.1, -.3, .07], ORANGE, .48, true));
+            DASH.add(box(3.22, 2.02, .1, 0, 0, -.05, GREEN, .42));
+            DASH.add(ln([0, -1.0, 0], [0, -1.28, .3], PENCIL, .5));
+            DASH.add(box(.55, .04, .38, 0, -1.3, .3, PENCIL, .5));
+            g.add(DASH);
+            addLabel(g, 'Dashboard Municipal', -8.2, 3.85, -4.2, GREEN, .52);
+            addLabel(g, 'Leaflet.js + Chart.js', -8.2, 3.33, -4.2, GREEN, .4);
+
+            // ── PHONE PWA ──
+            const PH = new THREE.Group(); PH.position.set(4.5, .6, 3.5); PH.rotation.x = -.28; PH.rotation.y = -.45;
+            PH.add(box(.55, .025, .98, 0, 0, 0, INK, .9));
+            PH.add(hatch(0, .013, 0, .55, .98, PENCIL, .06, .15));
+            PH.add(box(.45, .03, .82, 0, .02, 0, PENCIL, .72));
+            for (let i = 0; i < 4; i++)PH.add(box(.3 - .02 * i, .01, .04, 0, .03, .2 - i * .12, BLUE, .36));
+            PH.add(cyl(.038, .025, 0, .025, .46, INK, 8, .6));
+            PH.add(box(.22, .01, .22, -.02, .03, .1, GREEN, .5));
+            g.add(PH);
+            addLabel(g, 'App Ciudadana (PWA)', 4.5, 1.85, 3.5, GREEN, .48);
+            addLabel(g, 'React · Firebase · QR/NFC', 4.5, 1.33, 3.5, GREEN, .38);
+            [.14, .24, .36].forEach(r => g.add(arc(4.5, .65, 3.5, r, 0, Math.PI * 2, BLUE, .1 + r * .24, 16)));
+
+            // ── CAMIÓN ──
+            const TR = new THREE.Group(); TR.position.set(7., -1.5, 1);
+            TR.add(box(.98, .85, .82, 0, .43, 0, BLUE, .92));
+            TR.add(hatch(0, .86, 0, .98, .82, BLUE, .06, .13));
+            TR.add(box(.82, .66, .74, 0, .33, 0, PENCIL, .6));
+            for (let r = 0; r < 3; r++)TR.add(box(.52, .01, .01, 0, .46 + r * .1, -.42, BLUE, .28));
+            TR.add(box(1.75, .95, .82, 1.38, .48, 0, BLUE, .88));
+            TR.add(hatch(1.38, .96, 0, 1.75, .82, BLUE, .05, .13));
+            TR.add(box(1.55, .04, .72, 1.38, .95, 0, BLUE, .5));
+            [[-.18, -.42], [-.18, .42], [1.05, -.42], [1.05, .42], [1.7, -.42], [1.7, .42]].forEach(([wx, wz]) => {
+                TR.add(cyl(.2, .1, wx, -.04, wz, INK, 8, .85)); TR.add(cyl(.11, .085, wx, -.04, wz, PENCIL, 6, .46));
+                TR.add(cross(wx, -.04, wz, .09, PENCIL, .26));
+            });
+            TR.add(box(.1, .12, .11, -.5, .38, -.42, YELLOW, .85));
+            g.add(TR);
+            addLabel(g, 'Camión Recolector', 7., -0.1, 1, BLUE, .5);
+            addLabel(g, 'Ruta dinámica optimizada', 7., -.65, 1, BLUE, .4);
+
+            // ── RUTA ──
+            const route = [[-3.5, -1.6, -2], [-.5, -1.6, 4.5], [-4, -1.6, 2.5], [2.8, -1.6, 3], [3.2, -1.6, -2], [6., -1.5, 1]];
+            for (let i = 0; i < route.length - 1; i++) {
+                g.add(ln(route[i], route[i + 1], ORANGE, .36, true));
+                const mx = (route[i][0] + route[i + 1][0]) / 2, my = (route[i][1] + route[i + 1][1]) / 2, mz = (route[i][2] + route[i + 1][2]) / 2;
+                g.add(box(.08, .08, .08, mx, my, mz, ORANGE, .62));
+            }
+
+            const sc = []; for (let i = 0; i < 130; i++)sc.push((Math.random() - .5) * 18, Math.random() * 3.5 - .8, (Math.random() - .5) * 12);
+            const scm = dots(sc, GREEN, .015); g.add(scm);
+            floatingDots.push({ mesh: scm, speed: .4, amp: .07, offset: 2.5 });
+
+            g.add(box(24, .03, 17, 0, -2.4, 0, PENCIL, .16));
+            return g;
+        }
+
+
+        // init
+
+        const groups = [Phase0(), Phase1(), Phase2()];
+        groups.forEach((gr, i) => { gr.visible = i === 0; scene.add(gr); });
+
+        const bgf = []; for (let i = 0; i < 1100; i++)bgf.push((Math.random() - .5) * 52, (Math.random() - .5) * 30, (Math.random() - .5) * 52);
+        const bgDots = dots(bgf, FAINT, .012); scene.add(bgDots);
+
+        // Config
+
+        const PHASES = [
+            {
+                name: 'FASE 01 — Prototipo Actual (InnovaTecNM)',
+                sub: 'ESP32 DevKit v1 · HC-SR04 ×1 (nivel llenado) · Reed KY-025 (apertura tapa) · OLED 0.96" I²C · Protoboard · Cables Dupont',
+                col: '#2a6e3a', camZ: 13, pfill: 33,
+                legend: [
+                    { c: '#2a6e3a', l: 'ESP32 DevKit v1 — MCU principal' },
+                    { c: '#1e3a5f', l: 'HC-SR04 ×1 — Nivel de llenado' },
+                    { c: '#1a1a10', l: 'Reed KY-025 — Apertura de tapa' },
+                    { c: '#4a4a3a', l: 'OLED 0.96" — Pantalla I²C 128×64' },
+                    { c: '#7a6010', l: 'Pines GPIO — Dupont VCC/GND/Data' },
+                    { c: '#4a4a3a', l: 'Protoboard — Sin soldar' },
+                ], anno: false
+            },
+            {
+                name: 'FASE 02 — EcoSensor Completo (Producto Final)',
+                sub: '+ Ra-02 SX1278 LoRa 433MHz · NFC PN532 · LiPo 2500mAh · TP4056 · Reed KY-025 · Caja IP65 — $1,240 MXN/u',
+                col: '#8b3a10', camZ: 14.5, pfill: 66,
+                legend: [
+                    { c: '#2a6e3a', l: 'ESP32 DevKit v1 — $130' },
+                    { c: '#1e3a5f', l: 'HC-SR04 ×1 — $45 (nivel llenado)' },
+                    { c: '#1a1a10', l: 'Reed KY-025 — $55 (apertura tapa)' },
+                    { c: '#8b3a10', l: 'LoRa Ra-02 SX1278 — $115' },
+                    { c: '#1e3a5f', l: 'NFC PN532 — $130 (QR/NFC)' },
+                    { c: '#7a6010', l: 'LiPo 2500mAh + TP4056 — $220' },
+                    { c: '#4a4a3a', l: 'Caja IP65 ×2 — $215' },
+                ], anno: false
+            },
+            {
+                name: 'FASE 03 — Piloto Cuautla (20 sensores)',
+                sub: 'Red 5 contenedores · Rutas optimizadas · Dashboard Leaflet.js + Chart.js · PWA React · Firebase · Gamificación',
+                col: '#1e3a5f', camZ: 19, pfill: 100,
+                legend: [
+                    { c: '#2a6e3a', l: 'Contenedor OK — llenado < 70%' },
+                    { c: '#7a6010', l: 'Contenedor Lleno — 70-85%' },
+                    { c: '#7a1e1e', l: 'Contenedor URGENTE — > 85%' },
+                    { c: '#8b3a10', l: 'Señal LoRa 433MHz al gateway' },
+                    { c: '#1e3a5f', l: 'Camión con ruta dinámica' },
+                    { c: '#2a6e3a', l: 'Dashboard municipal en tiempo real' },
+                ], anno: true
+            },
+        ];
+
+        function updateUI(i) {
+            const ph = PHASES[i];
+            const pn = document.getElementById('pname');
+            const ps = document.getElementById('psub');
+            const ap = document.getElementById('annopanel');
+            const pf = document.getElementById('pfill');
+            pn.classList.add('fade'); ps.classList.add('fade');
+            pf.style.width = ph.pfill + '%';
+            pf.style.background = ph.col;
+            setTimeout(() => {
+                pn.textContent = ph.name; pn.style.color = ph.col;
+                ps.textContent = ph.sub;
+                document.getElementById('legitems').innerHTML = ph.legend.map(l =>
+                    `<div class="li"><div class="ld" style="background:${l.c}"></div>${l.l}</div>`
+                ).join('');
+                if (ph.anno) { ap.classList.add('vis'); } else { ap.classList.remove('vis'); }
+                pn.classList.remove('fade'); ps.classList.remove('fade');
+                // animate stat bars
+                document.querySelectorAll('.af[data-w]').forEach(el => {
+                    el.style.width = '0%';
+                    setTimeout(() => el.style.width = el.dataset.w + '%', 50);
+                });
+            }, 220);
+        }
+
+        // Navegacion
+        let cur = 0, tZ = 13, tRY = 0, tRX = .25, rY = 0, rX = .25, zoom = 13;
+        let mDown = false, lMX = 0, lMY = 0;
+
+        function go(i) {
+            groups.forEach((gr, j) => gr.visible = j === i);
+            cur = i;
+            document.querySelectorAll('.tab').forEach((b, j) => b.classList.toggle('on', j === i));
+            tZ = PHASES[i].camZ; tRY = 0; tRX = .28;
+            updateUI(i);
+        }
+        updateUI(0);
+
+        // 
+        // Controles
+        // 
+        canvas.addEventListener('mousedown', e => { mDown = true; lMX = e.clientX; lMY = e.clientY; });
+        window.addEventListener('mouseup', () => mDown = false);
+        window.addEventListener('mousemove', e => {
+            if (!mDown) return;
+            tRY += (e.clientX - lMX) * .008; tRX += (e.clientY - lMY) * .005;
+            tRX = Math.max(-.6, Math.min(1.0, tRX)); lMX = e.clientX; lMY = e.clientY;
+        });
+        canvas.addEventListener('wheel', e => { tZ = Math.max(5, Math.min(28, tZ + e.deltaY * .013)); e.preventDefault(); }, { passive: false });
+        let lT1x = 0, lT1y = 0, lDist = 0;
+        canvas.addEventListener('touchstart', e => {
+            if (e.touches.length === 1) { lT1x = e.touches[0].clientX; lT1y = e.touches[0].clientY; }
+            if (e.touches.length === 2) lDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+            e.preventDefault();
+        }, { passive: false });
+        canvas.addEventListener('touchmove', e => {
+            if (e.touches.length === 1) {
+                tRY += (e.touches[0].clientX - lT1x) * .011; tRX += (e.touches[0].clientY - lT1y) * .009;
+                tRX = Math.max(-.6, Math.min(1.0, tRX)); lT1x = e.touches[0].clientX; lT1y = e.touches[0].clientY;
+            }
+            if (e.touches.length === 2) {
+                const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+                tZ = Math.max(5, Math.min(28, tZ - (d - lDist) * .028)); lDist = d;
+            }
+            e.preventDefault();
+        }, { passive: false });
+
+        // Animacion
+        let _loaded = false, t = 0;
+
+        function animate() {
+            requestAnimationFrame(animate); t += .007;
+            if (!_loaded) { _loaded = true; setTimeout(() => document.getElementById('loader').classList.add('out'), 420); }
+            if (!mDown) tRY += .0016;
+            rY += (tRY - rY) * .05; rX += (tRX - rX) * .05; zoom += (tZ - zoom) * .05;
+            cam.position.x = Math.sin(rY) * Math.cos(rX) * zoom;
+            cam.position.z = Math.cos(rY) * Math.cos(rX) * zoom;
+            cam.position.y = Math.sin(rX) * zoom + 1.3;
+            cam.lookAt(0, .6, 0);
+
+            // ── LED pulse ──
+            pulseLEDs.forEach(p => {
+                const op = p.baseOp + Math.sin(t * p.speed + p.offset) * .42;
+                p.mesh.material.opacity = Math.max(.05, Math.min(.98, op));
+            });
+
+            // ── Ultrasonic wave animation ──
+            animatedArcs.forEach(wa => {
+                if (!groups[wa.phase].visible) return;
+                wa.arcs.forEach((a, i) => {
+                    const phase = t * wa.speed + wa.offset + i * .85;
+                    const op = Math.max(0, (Math.sin(phase) * .5 + .5)) * .55;
+                    a.material.opacity = op;
+                });
+            });
+
+            // ── Floating data dots ──
+            floatingDots.forEach(fd => {
+                fd.mesh.position.y = Math.sin(t * fd.speed + fd.offset) * fd.amp;
+            });
+
+            bgDots.rotation.y = t * .003;
+            R.render(scene, cam);
+        }
+        animate();
+    </script>
+</body>
+
+</html>
