@@ -66,6 +66,35 @@ cd EcoLoop
 - Los nombres de archivos y carpetas usan minusculas y guiones (kebab-case) para evitar problemas de compatibilidad entre sistemas operativos y en URLs.
 - Todos los enlaces internos son relativos, por lo que el proyecto funciona igual en local, en GitHub Pages o en cualquier hosting estatico.
 
+## Demo en vivo (Wokwi + dashboard)
+
+El dashboard municipal se conecta por MQTT (`wss://broker.hivemq.com:8884/mqtt`) al EcoSensor simulado en Wokwi. El contenedor EL-001 muestra datos reales del simulador y la ruta optimizada se recalcula con cada dato nuevo:
+
+- Solo visita contenedores con 60% o mas de llenado.
+- Distancias reales por calle (respetando sentidos de circulacion) con OSRM sobre OpenStreetMap. Si OSRM no responde, usa linea recta x 1.3.
+- Orden de paradas: busqueda exacta (todas las combinaciones, con poda) cuando hay 8 contenedores o menos, lo que garantiza la ruta mas corta; con mas contenedores, vecino mas cercano + mejora 2-opt. Sale y regresa a la base.
+- La ruta se dibuja siguiendo las calles y un camion animado la recorre (simulacion visual).
+- Mapa vectorial con MapLibre GL. Estilos "Calles" y "Oscuro" de Stadia Maps (Alidade Smooth, minimalista tipo apps de movilidad); "Detallado" de OpenFreeMap; "Satelital" de Esri. Si Stadia no autoriza el origen, el mapa cambia solo a OpenFreeMap.
+
+### Configurar Stadia Maps (plan gratuito, sin tarjeta)
+
+Stadia usa autenticacion por dominio, asi que no hay ninguna clave en el codigo:
+
+1. Crear una cuenta gratuita en https://client.stadiamaps.com/
+2. En "Manage Properties" crear una propiedad y, en "Authentication Configuration", agregar el dominio `itcclubcima.github.io`.
+3. Para verlo en la computadora, servir la carpeta en localhost (Stadia no acepta archivos abiertos con doble clic):
+
+```bash
+cd EcoLoop
+python -m http.server 8000
+# abrir http://localhost:8000/paginas/prototipo-dashboard.html
+```
+
+Si el dashboard se abre con doble clic, funciona igual pero con el mapa de respaldo (OpenFreeMap).
+- Supuestos: 0.4 L de diesel por km del camion recolector, 2.68 kg de CO2 por litro y ubicacion de la base de recoleccion.
+
+Los otros 5 contenedores del mapa son simulados. Guia completa en `wokwi/ecosensor/README.md`.
+
 ## Fuentes
 
 1. SEMARNAT (2020). Diagnostico Basico para la Gestion Integral de los Residuos (DBGIR) 2020. 120,128 t/dia de residuos solidos urbanos (aprox. 44 millones t/año); 46.42% organico aprovechable, 31.56% potencialmente reciclable.

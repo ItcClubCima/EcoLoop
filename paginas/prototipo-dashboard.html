@@ -9,8 +9,8 @@
         href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600&family=Google+Sans+Display:wght@400;500&family=Roboto:wght@300;400;500&display=swap"
         rel="stylesheet">
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.css">
+    <script src="https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.js"></script>
     <style>
         *,
         *::before,
@@ -1688,6 +1688,94 @@
             animation: fadeUp .3s ease both
         }
     </style>
+    <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+    <style>
+        .live-badge {
+            display: inline-flex; align-items: center; gap: 4px; margin-left: 6px;
+            padding: 1px 6px; border-radius: 999px; font-size: 9px; font-weight: 600;
+            letter-spacing: .04em; background: #BA1A1A; color: #fff; vertical-align: middle
+        }
+        .live-badge::before {
+            content: ''; width: 5px; height: 5px; border-radius: 50%; background: #fff;
+            animation: liveBlink 1.2s infinite
+        }
+        @keyframes liveBlink { 50% { opacity: .25 } }
+        .eco-toast {
+            position: fixed; right: 20px; bottom: 56px; z-index: 5000; max-width: 300px;
+            background: #1A6B3A; color: #fff; padding: 12px 16px; border-radius: 14px;
+            font-family: 'Roboto', sans-serif; font-size: 13px; line-height: 1.4;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, .25); opacity: 0; transform: translateY(10px);
+            transition: opacity .3s, transform .3s; pointer-events: none
+        }
+        .eco-toast.show { opacity: 1; transform: none }
+        /* Marcadores de alto contraste */
+        #map, #cmap { background: #ECEEF1 }
+        .maplibregl-popup-content {
+            padding: 0; border-radius: 16px; overflow: hidden;
+            box-shadow: 0 8px 28px rgba(0, 0, 0, .22)
+        }
+        .maplibregl-popup-tip { display: none }
+        .maplibregl-ctrl-group {
+            border-radius: 12px !important; overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, .18) !important
+        }
+        .maplibregl-ctrl-group button { width: 36px; height: 36px }
+        .truck {
+            width: 36px; height: 36px; border-radius: 50%; background: #111827; border: 3px solid #fff;
+            display: flex; align-items: center; justify-content: center; z-index: 5;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, .45)
+        }
+        .truck .material-icons-round { font-size: 18px; color: #fff }
+        .mapa-oscuro .truck { background: #F8FAFC; border-color: #0B1220 }
+        .mapa-oscuro .truck .material-icons-round { color: #0B1220 }
+        .base-mk {
+            width: 34px; height: 34px; border-radius: 10px; background: #2563EB; border: 3px solid #fff;
+            display: flex; align-items: center; justify-content: center; cursor: pointer;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, .4)
+        }
+        .base-mk .material-icons-round { font-size: 18px; color: #fff }
+        .mk { position: relative; width: 30px; height: 30px; cursor: pointer }
+        .mk-dot {
+            width: 30px; height: 30px; border-radius: 50%; border: 3px solid #fff;
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, .55)
+        }
+        .mk-dot .material-icons-round { font-size: 16px; color: #fff }
+        .mk-pct {
+            position: absolute; top: 32px; left: 50%; transform: translateX(-50%);
+            background: #fff; color: #111; font: 700 11px/1 'Roboto', sans-serif;
+            padding: 3px 6px; border-radius: 999px; white-space: nowrap;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, .45)
+        }
+        .mk-step {
+            position: absolute; top: -9px; right: -11px; min-width: 20px; height: 20px; padding: 0 4px;
+            border-radius: 10px; background: #0F172A; color: #fff; border: 2px solid #fff;
+            font: 700 11px/16px 'Roboto', sans-serif; text-align: center
+        }
+        .mk-crit .mk-dot { animation: critPulse 1.4s infinite }
+        @keyframes critPulse {
+            0% { box-shadow: 0 0 0 0 rgba(220, 38, 38, .75), 0 2px 8px rgba(0, 0, 0, .55) }
+            70% { box-shadow: 0 0 0 14px rgba(220, 38, 38, 0), 0 2px 8px rgba(0, 0, 0, .55) }
+            100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0), 0 2px 8px rgba(0, 0, 0, .55) }
+        }
+        .mk-vivo .mk-dot { outline: 3px solid #2563EB; outline-offset: 2px }
+        .mk-flash .mk-dot { animation: flashOnce .9s ease-out }
+        @keyframes flashOnce {
+            0% { transform: scale(1.6); box-shadow: 0 0 0 0 rgba(37, 99, 235, .9) }
+            100% { transform: scale(1); box-shadow: 0 0 0 18px rgba(37, 99, 235, 0) }
+        }
+        .live-panel {
+            position: absolute; right: 12px; bottom: 36px; z-index: 1000; min-width: 220px;
+            background: #fff; border-radius: 14px; padding: 10px 14px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, .3); font-family: 'Roboto', sans-serif
+        }
+        .live-panel .lp-hd { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 600; color: #444; text-transform: uppercase; letter-spacing: .05em }
+        .live-panel .lp-dot { width: 8px; height: 8px; border-radius: 50%; background: #9CA3AF }
+        .live-panel.on .lp-dot { background: #DC2626; animation: liveBlink 1.2s infinite }
+        .live-panel .lp-pct { font: 600 26px/1.1 'Google Sans Display', 'Roboto', sans-serif; color: #111; margin-top: 4px }
+        .live-panel .lp-sub { font-size: 12px; color: #555; margin-top: 2px }
+        .eco-toast b { font-weight: 600 }
+    </style>
 </head>
 
 <body>
@@ -1741,12 +1829,14 @@
                                     Contenedores</span></div>
                             <div class="bar-gap"></div>
                             <div class="map-layer-switcher">
-                                <button class="layer-btn on" id="lb-sat" onclick="setLayer('sat',this)"><span
+                                <button class="layer-btn" id="lb-sat" onclick="setLayer('sat',this)"><span
                                         class="material-icons-round">satellite_alt</span>Satelital</button>
                                 <button class="layer-btn" id="lb-ter" onclick="setLayer('ter',this)"><span
-                                        class="material-icons-round">crop_square</span>Mapa limpio</button>
-                                <button class="layer-btn" id="lb-str" onclick="setLayer('str',this)"><span
+                                        class="material-icons-round">layers</span>Detallado</button>
+                                <button class="layer-btn on" id="lb-str" onclick="setLayer('str',this)"><span
                                         class="material-icons-round">map</span>Calles</button>
+                                <button class="layer-btn" id="lb-dark" onclick="setLayer('dark',this)"><span
+                                        class="material-icons-round">dark_mode</span>Oscuro</button>
                             </div>
                             <div class="chip on" id="rte-chip" onclick="togRte(this)"><span
                                     class="material-icons-round">route</span>Ruta opt.</div>
@@ -1758,29 +1848,37 @@
                             <div class="map-leg">
                                 <div class="leg-title">Leyenda</div>
                                 <div class="leg-row">
-                                    <div class="leg-dashed"></div>Ruta optimizada
+                                    <div style="width:22px;height:5px;border-radius:3px;background:#111827;box-shadow:0 0 0 1.5px #fff,0 0 0 2.5px rgba(0,0,0,.2);flex-shrink:0"></div>Ruta optimizada (por calles)
                                 </div>
                                 <div class="leg-row">
-                                    <div class="leg-solid"></div>Ruta fija
+                                    <div style="width:22px;height:0;border-top:3px dashed #7C8798;flex-shrink:0"></div>Ruta fija (todos)
+                                </div>
+                                <div class="leg-row">
+                                    <span class="material-icons-round" style="font-size:16px;color:#2563EB">warehouse</span>Base de recolección
+                                </div>
+                                <div class="leg-row">
+                                    <span class="material-icons-round" style="font-size:16px;color:#111827">local_shipping</span>Camión (simulación)
                                 </div>
                                 <div class="leg-sep"></div>
                                 <div class="leg-row">
-                                    <div
-                                        style="width:14px;height:14px;border-radius:50%;background:#1A6B3A;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.3);flex-shrink:0">
-                                    </div>Óptimo
+                                    <div style="width:14px;height:14px;border-radius:50%;background:#16A34A;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.4);flex-shrink:0"></div>Óptimo (&lt; 40%)
                                 </div>
                                 <div class="leg-row">
-                                    <div
-                                        style="width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;border-bottom:13px solid #7C5800;flex-shrink:0">
-                                    </div>Revisar pronto
+                                    <div style="width:14px;height:14px;border-radius:50%;background:#F59E0B;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.4);flex-shrink:0"></div>Revisar pronto (40–79%)
                                 </div>
                                 <div class="leg-row">
-                                    <div
-                                        style="width:12px;height:12px;background:#BA1A1A;border:2px solid #fff;border-radius:2px;transform:rotate(45deg);flex-shrink:0;box-shadow:0 1px 3px rgba(0,0,0,.3)">
-                                    </div>Recolectar ya
+                                    <div style="width:14px;height:14px;border-radius:50%;background:#DC2626;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.4);flex-shrink:0"></div>Recolectar ya (≥ 80%)
+                                </div>
+                                <div class="leg-row">
+                                    <div style="width:18px;height:18px;border-radius:9px;background:#0F172A;color:#fff;font:700 10px/18px Roboto;text-align:center;flex-shrink:0">1</div>Orden de parada
                                 </div>
                             </div>
                             <div class="map-coord">18.8160° N · 98.9570° O</div>
+                            <div class="live-panel" id="live-panel">
+                                <div class="lp-hd"><span class="lp-dot"></span><span id="lp-titulo">EcoSensor EL-001 · Wokwi</span></div>
+                                <div class="lp-pct" id="lp-pct">—</div>
+                                <div class="lp-sub" id="lp-sub">Esperando datos del simulador…</div>
+                            </div>
                         </div>
                     </div>
 
@@ -1789,38 +1887,39 @@
                             <div class="stats-row">
                                 <div class="stat-c">
                                     <div class="stat-lbl">Activos</div>
-                                    <div class="stat-val">6</div>
-                                    <div class="stat-delta" style="color:var(--md-primary)">↑ online</div>
+                                    <div class="stat-val" id="st-activos">6</div>
+                                    <div class="stat-delta" style="color:var(--md-primary)" id="st-vivo">datos simulados</div>
                                 </div>
                                 <div class="stat-c w">
                                     <div class="stat-lbl">Nivel prom.</div>
-                                    <div class="stat-val">64%</div>
-                                    <div class="stat-delta" style="color:var(--md-warning)">2 críticos</div>
+                                    <div class="stat-val" id="st-prom">64%</div>
+                                    <div class="stat-delta" style="color:var(--md-warning)" id="st-crit">2 críticos</div>
                                 </div>
                                 <div class="stat-c i">
-                                    <div class="stat-lbl">Rutas hoy</div>
-                                    <div class="stat-val">2</div>
-                                    <div class="stat-delta" style="color:var(--md-tertiary)">35% menos km</div>
+                                    <div class="stat-lbl">Ahorro ruta</div>
+                                    <div class="stat-val" id="st-ahorro">—</div>
+                                    <div class="stat-delta" style="color:var(--md-tertiary)">menos km</div>
                                 </div>
                             </div>
                         </div>
                         <div class="sec-lbl">Estado de contenedores</div>
                         <div class="c-list" id="clist"></div>
                         <div class="eff-wrap">
-                            <div class="eff-title">Eficiencia de recolección</div>
+                            <div class="eff-title">Llenado promedio de los contenedores visitados</div>
                             <div class="eff-item">
-                                <div class="eff-hd"><span>Ruta fija</span><span class="eff-pct">78%</span></div>
+                                <div class="eff-hd"><span>Ruta fija (visita todos)</span><span class="eff-pct" id="ef-fija">—</span></div>
                                 <div class="eff-track">
-                                    <div class="eff-fill" style="width:78%;background:var(--md-outline)"></div>
+                                    <div class="eff-fill" id="ef-fija-bar" style="width:0%;background:var(--md-outline)"></div>
                                 </div>
                             </div>
                             <div class="eff-item">
-                                <div class="eff-hd"><span>Ruta optimizada</span><span class="eff-pct"
-                                        style="color:var(--md-primary)">92%</span></div>
+                                <div class="eff-hd"><span>Ruta optimizada (solo ≥ 60%)</span><span class="eff-pct"
+                                        style="color:var(--md-primary)" id="ef-opt">—</span></div>
                                 <div class="eff-track">
-                                    <div class="eff-fill" style="width:92%;background:var(--md-primary)"></div>
+                                    <div class="eff-fill" id="ef-opt-bar" style="width:0%;background:var(--md-primary)"></div>
                                 </div>
                             </div>
+                            <div style="font-size:11px;color:var(--md-on-surface-variant);margin-top:8px;line-height:1.45" id="ef-nota"></div>
                         </div>
                     </div>
                 </div>
@@ -1851,7 +1950,7 @@
                                     </div>
                                     <div class="pts-card">
                                         <div class="pts-ey">Puntos acumulados</div>
-                                        <div class="pts-big">1,240<span class="pts-u">pts</span></div>
+                                        <div class="pts-big"><span id="pts-num">1,240</span><span class="pts-u">pts</span></div>
                                         <div class="pts-bar">
                                             <div class="pts-fill"></div>
                                         </div>
@@ -2209,156 +2308,586 @@
             </div>
 
             <div class="sbar">
-                <div class="sb-i">Ruta fija: <span class="sb-v">48 km</span></div>
+                <div class="sb-i">Ruta fija: <span class="sb-v" id="sb-fija">—</span></div>
                 <div class="sb-sep"></div>
-                <div class="sb-i">Ruta optimizada: <span class="sb-v">31 km</span></div>
+                <div class="sb-i">Ruta optimizada: <span class="sb-v" id="sb-opt">—</span></div>
                 <div class="sb-sep"></div>
-                <div class="sb-i"><span class="sb-a">↓ 35% menos km · datos simulados</span></div>
+                <div class="sb-i"><span class="sb-a" id="sb-ahorro">—</span></div>
                 <div class="sb-sp"></div>
-                <div class="sb-i"><span class="pulse"></span>Actualizado hace 2 min</div>
+                <div class="sb-i"><span class="pulse"></span><span id="sb-estado">Conectando…</span></div>
             </div>
         </div>
     </div>
 
     <script>
+        // ═══════════════════ CONFIGURACIÓN ═══════════════════
+        const UMBRAL_MEDIO = 40;        // % → "Revisar pronto"
+        const UMBRAL_LLENO = 80;        // % → "Recolectar ya" (igual que el firmware)
+        const UMBRAL_RECOLECCION = 60;  // la ruta optimizada solo visita contenedores ≥ este %
+        const FACTOR_CALLES = 1.3;      // solo si OSRM no responde: línea recta × 1.3 ≈ distancia por calles
+        const LITROS_POR_KM = 0.4;      // consumo aprox. de un camión recolector a diésel
+        const KG_CO2_POR_LITRO = 2.68;  // kg de CO₂ por litro de diésel quemado
+        const BASE = { id: 'base', lat: 18.8205, lng: -98.9535, addr: 'Base de recolección municipal' };
+        const OSRM = 'https://router.project-osrm.org';  // motor de rutas sobre OpenStreetMap
+
+        const MQTT_URL = 'wss://broker.hivemq.com:8884/mqtt';
+        const MQTT_BASE = 'ecoloop-itc/cuautla/contenedores/';
+        const SENSOR_A_CONTENEDOR = { 'EL-001': 6 };  // id del EcoSensor (Wokwi) → contenedor del mapa
+
+        function nivelDe(pct) { return pct >= UMBRAL_LLENO ? 'crit' : pct >= UMBRAL_MEDIO ? 'warn' : 'ok'; }
+
+        // Contenedores: el 6 recibe datos reales del EcoSensor en Wokwi; los demás son simulados.
         const C = [
-            { id: 1, addr: 'Av. Morelos #234', lat: 18.8185, lng: -98.9592, pct: 35, type: 'Plástico/Vidrio', lv: 'ok' },
-            { id: 2, addr: 'Calle Guerrero #89', lat: 18.8165, lng: -98.9548, pct: 72, type: 'General', lv: 'warn' },
-            { id: 3, addr: 'Blvd. Cuauhnáhuac #1567', lat: 18.8142, lng: -98.9575, pct: 40, type: 'Orgánico', lv: 'ok' },
-            { id: 4, addr: 'Av. Reforma #445', lat: 18.8120, lng: -98.9528, pct: 88, type: 'General', lv: 'crit' },
-            { id: 5, addr: 'Calle Hidalgo #112', lat: 18.8155, lng: -98.9612, pct: 68, type: 'Plástico', lv: 'warn' },
-            { id: 6, addr: 'Av. Emiliano Zapata #789', lat: 18.8098, lng: -98.9560, pct: 92, type: 'General', lv: 'crit' },
-        ];
+            { id: 1, addr: 'Av. Morelos #234', lat: 18.8185, lng: -98.9592, pct: 35, type: 'Plástico/Vidrio' },
+            { id: 2, addr: 'Calle Guerrero #89', lat: 18.8165, lng: -98.9548, pct: 72, type: 'General' },
+            { id: 3, addr: 'Blvd. Cuauhnáhuac #1567', lat: 18.8142, lng: -98.9575, pct: 40, type: 'Orgánico' },
+            { id: 4, addr: 'Av. Reforma #445', lat: 18.8120, lng: -98.9528, pct: 88, type: 'General' },
+            { id: 5, addr: 'Calle Hidalgo #112', lat: 18.8155, lng: -98.9612, pct: 68, type: 'Plástico' },
+            { id: 6, addr: 'Av. Emiliano Zapata #789', lat: 18.8098, lng: -98.9560, pct: 92, type: 'General · EcoSensor EL-001' },
+        ].map(c => ({ ...c, lv: nivelDe(c.pct), vivo: false }));
+
         const COL = { ok: '#1A6B3A', warn: '#7C5800', crit: '#BA1A1A' };
         const LBL = { ok: 'Óptimo', warn: 'Revisar pronto', crit: 'Recolectar ya' };
         const CHIP = { ok: 'background:#B7F2CB;color:#002110', warn: 'background:#FFDEA3;color:#271900', crit: 'background:#FFDAD6;color:#410002' };
         const ICO = { ok: 'recycling', warn: 'warning', crit: 'report' };
         const IBG = { ok: 'var(--md-primary-container)', warn: 'var(--md-warning-container)', crit: 'var(--md-error-container)' };
         const ICOL = { ok: 'var(--md-primary)', warn: 'var(--md-warning)', crit: 'var(--md-error)' };
+        const COLM = { ok: '#16A34A', warn: '#F59E0B', crit: '#DC2626' };  // colores vivos para el mapa
+        const ICOM = { ok: 'check', warn: 'priority_high', crit: 'delete' };
+        const BADGE = '<span class="live-badge">EN VIVO</span>';
 
-        // Container list
-        const cl = document.getElementById('clist');
-        C.forEach(c => {
-            const r = document.createElement('div');
-            r.className = 'c-row' + (c.lv === 'crit' ? ' crit' : '');
-            r.innerHTML = `<div class="c-ico" style="background:${IBG[c.lv]}"><span class="material-icons-round" style="color:${ICOL[c.lv]}">${ICO[c.lv]}</span></div><div class="c-inf"><div class="c-addr">${c.addr}</div><div class="c-type">${c.type}</div></div><div class="c-rt"><div class="c-pct" style="color:${COL[c.lv]}">${c.pct}%</div><div class="c-dot" style="background:${COL[c.lv]}"></div></div>`;
-            r.onclick = () => MK[c.id]?.openPopup();
-            cl.appendChild(r);
-        });
-
-        // ── MAPA PRINCIPAL ──
-        const map = L.map('map', { zoomControl: false, attributionControl: true }).setView([18.8148, -98.9570], 15);
-        L.control.zoom({ position: 'topright' }).addTo(map);
-
-        // ── CAPAS ──
-
-        // 1) SATELITAL — La clave de la mejora:
-        //    • Capa base: ESRI WorldImagery (foto aérea de alta resolución de Cuautla)
-        //    • Capa de etiquetas: ESRI World_Boundaries_and_Places
-        //      Esta es la capa oficial de ESRI para nombres sobre satelital:
-        //      - Texto con sombra suave, sin fondo blanco sólido
-        //      - Nombres de calles, colonias, "Cuautla", "Morelos", parques
-        //      - Diseñada específicamente para superponerse a WorldImagery
-        const tileSat = L.tileLayer(
-            'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-            { maxZoom: 19, attribution: '© Esri, Maxar, Earthstar Geographics' }
-        );
-        const tileLabels = L.tileLayer(
-            'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',
-            { maxZoom: 19, opacity: 1, attribution: '© Esri' }
-        );
-
-        // 2) MAPA LIMPIO — CartoDB Positron
-        //    Fondo casi blanco ultra minimalista, texto muy legible.
-        //    Estándar mundial para dashboards de datos — marcadores y rutas
-        //    destacan perfectamente sin distracción visual.
-        const tileTopo = L.tileLayer(
-            'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',
-            { maxZoom: 20, attribution: '© CartoDB, © OpenStreetMap contributors', subdomains: 'abcd' }
-        );
-
-        // 3) CALLES — CartoDB Voyager
-        //    El más similar a Google Maps: jerarquía de calles con colores,
-        //    nombres completos en español, parques y ríos. Gratis, sin API key.
-        const tileStreet = L.tileLayer(
-            'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
-            { maxZoom: 20, attribution: '© CartoDB, © OpenStreetMap contributors', subdomains: 'abcd' }
-        );
-
-        // Iniciar con satelital + etiquetas ESRI
-        tileSat.addTo(map);
-        tileLabels.addTo(map);
-
-        let curLayer = 'sat';
-        function setLayer(mode, btn) {
-            document.querySelectorAll('.layer-btn').forEach(b => b.classList.remove('on'));
-            btn.classList.add('on');
-            if (curLayer === mode) return;
-            [tileSat, tileLabels, tileTopo, tileStreet].forEach(l => { if (map.hasLayer(l)) map.removeLayer(l); });
-            if (mode === 'sat') { tileSat.addTo(map); tileLabels.addTo(map); }
-            if (mode === 'ter') { tileTopo.addTo(map); }
-            if (mode === 'str') { tileStreet.addTo(map); }
-            [fxdLine, oL].forEach(l => { l.remove(); l.addTo(map); });
-            Object.values(MK).forEach(m => { m.remove(); m.addTo(map); });
-            curLayer = mode;
+        // ── Avisos flotantes ──
+        let mqttConectado = false, ultimoDato = 0;
+        const toast = document.createElement('div');
+        toast.className = 'eco-toast';
+        document.body.appendChild(toast);
+        let toastTimer;
+        function mostrarToast(html) {
+            toast.innerHTML = html;
+            toast.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.remove('show'), 4500);
         }
 
-        // ── MARCADORES por forma y color ──
-        const MK = {};
-        const SHAPES = {
-            ok: c => `<div style="width:20px;height:20px;border-radius:50%;background:${COL[c.lv]};border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;"><div style="width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.75)"></div></div>`,
-            warn: c => `<div style="width:0;height:0;border-left:11px solid transparent;border-right:11px solid transparent;border-bottom:19px solid ${COL[c.lv]};filter:drop-shadow(0 2px 4px rgba(0,0,0,.4));position:relative;"><div style="position:absolute;top:5px;left:-4px;width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.8)"></div></div>`,
-            crit: c => `<div style="width:18px;height:18px;background:${COL[c.lv]};border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.5);border-radius:3px;transform:rotate(45deg);animation:markerPulse 1.5s infinite;"></div>`,
+        // ═══════════════════ ESTILOS DE MAPA (vectoriales, sin API key) ═══════════════════
+        // Stadia Maps (Alidade Smooth): estilo minimalista tipo Uber.
+        // Autenticación por dominio: no hace falta clave en el código. Funciona en localhost
+        // y en el dominio registrado en el panel de Stadia (Manage Properties → Authentication).
+        // Si se prefiere una clave, se puede poner aquí (restringida al dominio).
+        const STADIA_API_KEY = '';
+        const stadia = nombre => `https://tiles.stadiamaps.com/styles/${nombre}.json` + (STADIA_API_KEY ? `?api_key=${STADIA_API_KEY}` : '');
+        const ESTILO_URL = {
+            str: stadia('alidade_smooth'),                          // Calles (tipo Uber)
+            dark: stadia('alidade_smooth_dark'),                    // Oscuro (tipo Uber de noche)
+            ter: 'https://tiles.openfreemap.org/styles/liberty',   // Detallado, a color
         };
-        const SIZES = { ok: [20, 20], warn: [22, 19], crit: [18, 18] };
-        const ANCHORS = { ok: [10, 10], warn: [11, 19], crit: [9, 9] };
+        // Respaldo sin cuenta (OpenFreeMap) si Stadia rechaza la petición: archivo abierto con doble clic
+        // (file://), dominio aún no registrado o límite mensual agotado.
+        const RESPALDO_URL = {
+            str: 'https://tiles.openfreemap.org/styles/positron',
+            dark: 'https://tiles.openfreemap.org/styles/dark',
+        };
+        let stadiaFalla = false;
+        const ESTILO_SAT = {
+            version: 8,
+            sources: {
+                sat: {
+                    type: 'raster', tileSize: 256, maxzoom: 19,
+                    tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],
+                    attribution: '© Esri, Maxar, Earthstar Geographics'
+                },
+                etiquetas: {
+                    type: 'raster', tileSize: 256, maxzoom: 19,
+                    tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}']
+                }
+            },
+            layers: [{ id: 'sat', type: 'raster', source: 'sat' }, { id: 'etiquetas', type: 'raster', source: 'etiquetas' }]
+        };
+        const estiloDe = modo => modo === 'sat' ? ESTILO_SAT : (stadiaFalla && RESPALDO_URL[modo]) || ESTILO_URL[modo];
+        const usaRespaldoUber = () => stadiaFalla && curLayer === 'str';  // Positron + paleta tipo Uber
 
-        C.forEach(c => {
-            const icon = L.divIcon({
-                className: '', html: SHAPES[c.lv](c),
-                iconSize: SIZES[c.lv], iconAnchor: ANCHORS[c.lv],
-                popupAnchor: [0, -ANCHORS[c.lv][1] - 4]
+        // Paleta tipo Uber sobre Positron: fondo gris claro, calles blancas y anchas, parques verdes, agua azul.
+        const ANCHO_MENOR = ['interpolate', ['exponential', 1.5], ['zoom'], 12, 0.5, 15, 3, 18, 14];
+        const ANCHO_MAYOR = ['interpolate', ['exponential', 1.5], ['zoom'], 10, 1, 15, 6, 18, 22];
+        const PALETA_UBER = [
+            ['background', 'background-color', '#ECEEF1'],
+            ['landuse_residential', 'fill-color', '#ECEEF1'],
+            ['park', 'fill-color', '#D3EBD0'],
+            ['landcover_wood', 'fill-color', '#D3EBD0'],
+            ['water', 'fill-color', '#AFD6F0'],
+            ['waterway', 'line-color', '#AFD6F0'],
+            ['building', 'fill-color', '#E0E3E8'],
+            ['highway_path', 'line-color', '#F7F8FA'],
+            ['highway_minor', 'line-color', '#FFFFFF'],
+            ['highway_minor', 'line-width', ANCHO_MENOR],
+            ['highway_major_casing', 'line-color', '#D5D9E0'],
+            ['highway_major_inner', 'line-color', '#FFFFFF'],
+            ['highway_major_inner', 'line-width', ANCHO_MAYOR],
+            ['highway_major_subtle', 'line-color', '#FFFFFF'],
+            ['highway_motorway_casing', 'line-color', '#C9D2DE'],
+            ['highway_motorway_inner', 'line-color', '#FFFFFF'],
+            ['highway_motorway_subtle', 'line-color', '#FFFFFF'],
+        ];
+        function aplicarPaletaUber(m) {
+            PALETA_UBER.forEach(([capa, prop, valor]) => {
+                if (m.getLayer(capa)) { try { m.setPaintProperty(capa, prop, valor); } catch (e) { /* capa sin esa propiedad */ } }
             });
-            const m = L.marker([c.lat, c.lng], { icon }).addTo(map);
-            m.bindPopup(`<div class="pop"><div class="pop-ey">Contenedor EcoLoop</div><div class="pop-addr">${c.addr}</div><div class="pop-row"><div class="pop-pct" style="color:${COL[c.lv]}">${c.pct}%</div><div class="pop-chip" style="${CHIP[c.lv]}">${LBL[c.lv]}</div></div><div class="pop-type">${c.type}</div></div>`,
-                { closeButton: false, maxWidth: 210 });
-            MK[c.id] = m;
-            if (c.lv === 'crit') m.openPopup();
+        }
+
+        // ═══════════════════ MAPA PRINCIPAL ═══════════════════
+        let curLayer = 'str';
+        const map = new maplibregl.Map({
+            container: 'map', style: estiloDe(curLayer),
+            center: [-98.9570, 18.8150], zoom: 14.6, attributionControl: { compact: true }
+        });
+        map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-right');
+
+        function setLayer(modo, btn) {
+            document.querySelectorAll('.layer-btn').forEach(b => b.classList.remove('on'));
+            btn.classList.add('on');
+            if (curLayer === modo) return;
+            curLayer = modo;
+            map.setStyle(estiloDe(modo), { diff: false });
+        }
+
+        // Cada vez que se carga un estilo: paleta (si es "Calles") y capas de rutas encima.
+        map.on('style.load', () => {
+            if (usaRespaldoUber()) aplicarPaletaUber(map);
+            agregarCapasRuta();
+        });
+        // Si Stadia responde 401/403/429, se cambia al respaldo una sola vez.
+        map.on('error', e => {
+            const err = e && e.error ? e.error : {};
+            const url = String(err.url || '') + ' ' + String(err.message || '');
+            if (!stadiaFalla && url.includes('stadiamaps.com') && (curLayer === 'str' || curLayer === 'dark')) {
+                stadiaFalla = true;
+                console.warn('Stadia Maps no autorizó este origen; se usa OpenFreeMap como respaldo.', err.status || '');
+                map.setStyle(estiloDe(curLayer), { diff: false });
+            }
+        });
+        map.on('load', () => {
+            const b = new maplibregl.LngLatBounds();
+            [BASE, ...C].forEach(p => b.extend([p.lng, p.lat]));
+            map.fitBounds(b, { padding: { top: 70, bottom: 90, left: 290, right: 90 }, duration: 0 });
+        });
+        map.on('mousemove', e => {
+            document.querySelector('.map-coord').textContent =
+                `${e.lngLat.lat.toFixed(4)}° N · ${Math.abs(e.lngLat.lng).toFixed(4)}° O`;
         });
 
-        const fxd = C.map(c => [c.lat, c.lng]);
-        const opt = [[18.8185, -98.9592], [18.8155, -98.9612], [18.8165, -98.9548], [18.8120, -98.9528], [18.8098, -98.9560]];
-        const fxdLine = L.polyline(fxd, { color: '#72796F', weight: 2.5, dashArray: '6 5', opacity: .65 }).addTo(map);
-        const oL = L.polyline(opt, { color: '#1A6B3A', weight: 3.5, dashArray: '10 5', opacity: .95 }).addTo(map);
+        // ── Capas de rutas (GeoJSON) ──
+        const fc = coords => ({ type: 'FeatureCollection', features: coords && coords.length > 1 ? [{ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: coords } }] : [] });
+        let geoFija = fc(null), geoOpt = fc(null), rOn = true;
 
-        let rOn = true;
-        function togRte(el) { rOn = !rOn; oL.setStyle({ opacity: rOn ? .95 : 0 }); el.classList.toggle('on', rOn); }
-        function doOpt() { oL.setStyle({ opacity: .95 }); rOn = true; document.getElementById('rte-chip').classList.add('on'); map.fitBounds(L.latLngBounds(opt), { padding: [50, 50] }); }
+        function agregarCapasRuta() {
+            if (map.getSource('ruta-fija')) return;
+            const oscuro = curLayer === 'dark' || curLayer === 'sat';
+            document.getElementById('map').classList.toggle('mapa-oscuro', oscuro);
+            const redondo = { 'line-join': 'round', 'line-cap': 'round' };
+            map.addSource('ruta-fija', { type: 'geojson', data: geoFija });
+            map.addSource('ruta-opt', { type: 'geojson', data: geoOpt });
+            map.addLayer({
+                id: 'ruta-fija', type: 'line', source: 'ruta-fija', layout: { 'line-join': 'round' },
+                paint: { 'line-color': oscuro ? '#CBD5E1' : '#7C8798', 'line-width': 3, 'line-dasharray': [2, 2], 'line-opacity': .85 }
+            });
+            map.addLayer({
+                id: 'ruta-opt-borde', type: 'line', source: 'ruta-opt', layout: redondo,
+                paint: { 'line-color': oscuro ? '#0B1220' : '#FFFFFF', 'line-width': ['interpolate', ['linear'], ['zoom'], 12, 7, 16, 13] }
+            });
+            map.addLayer({
+                id: 'ruta-opt', type: 'line', source: 'ruta-opt', layout: redondo,
+                paint: { 'line-color': oscuro ? '#F8FAFC' : '#111827', 'line-width': ['interpolate', ['linear'], ['zoom'], 12, 3.5, 16, 7] }
+            });
+            visibilidadRuta();
+        }
+        function visibilidadRuta() {
+            ['ruta-opt', 'ruta-opt-borde'].forEach(id => map.getLayer(id) && map.setLayoutProperty(id, 'visibility', rOn ? 'visible' : 'none'));
+            camion.el.style.display = rOn && geoOpt.features.length ? '' : 'none';
+        }
 
+        // ── Lista de contenedores (panel derecho) ──
+        const cl = document.getElementById('clist');
+        function renderLista() {
+            cl.innerHTML = '';
+            C.forEach(c => {
+                const r = document.createElement('div');
+                r.className = 'c-row' + (c.lv === 'crit' ? ' crit' : '');
+                const extra = c.vivo ? ` · Bat ${c.bateria}% · Tapa ${c.tapa}` : '';
+                r.innerHTML = `<div class="c-ico" style="background:${IBG[c.lv]}"><span class="material-icons-round" style="color:${ICOL[c.lv]}">${ICO[c.lv]}</span></div><div class="c-inf"><div class="c-addr">${c.addr}${c.vivo ? BADGE : ''}</div><div class="c-type">${c.type}${extra}</div></div><div class="c-rt"><div class="c-pct" style="color:${COL[c.lv]}">${c.pct}%</div><div class="c-dot" style="background:${COL[c.lv]}"></div></div>`;
+                r.onclick = () => { map.flyTo({ center: [c.lng, c.lat], zoom: 16 }); abrirPopup(c); };
+                cl.appendChild(r);
+            });
+        }
+        renderLista();
+
+        // ── Marcadores ──
+        const MK = {};
+        let rutaOpt = [];
+        function popupDe(c) {
+            const vivo = c.vivo
+                ? `<div class="pop-type">${BADGE} Batería ${c.bateria}% · Tapa ${c.tapa} · ${c.aperturas} aperturas</div>`
+                : '<div class="pop-type" style="opacity:.7">Dato simulado</div>';
+            return `<div class="pop"><div class="pop-ey">Contenedor EcoLoop</div><div class="pop-addr">${c.addr}</div><div class="pop-row"><div class="pop-pct" style="color:${COL[c.lv]}">${c.pct}%</div><div class="pop-chip" style="${CHIP[c.lv]}">${LBL[c.lv]}</div></div><div class="pop-type">${c.type}</div>${vivo}</div>`;
+        }
+        function pintarMarcador(c, flash = false) {
+            const paso = rutaOpt.indexOf(c) + 1;
+            const cls = ['mk', 'mk-' + c.lv, c.vivo ? 'mk-vivo' : '', flash ? 'mk-flash' : ''].join(' ');
+            MK[c.id].el.innerHTML = `<div class="${cls}"><div class="mk-dot" style="background:${COLM[c.lv]}"><span class="material-icons-round">${ICOM[c.lv]}</span></div><div class="mk-pct">${c.pct}%</div>${paso ? `<div class="mk-step">${paso}</div>` : ''}</div>`;
+            MK[c.id].popup.setHTML(popupDe(c));
+        }
+        function abrirPopup(c) { if (!MK[c.id].popup.isOpen()) MK[c.id].marker.togglePopup(); }
+
+        C.forEach(c => {
+            const el = document.createElement('div');
+            const popup = new maplibregl.Popup({ offset: 24, closeButton: false, maxWidth: '250px' });
+            const marker = new maplibregl.Marker({ element: el }).setLngLat([c.lng, c.lat]).setPopup(popup).addTo(map);
+            MK[c.id] = { el, popup, marker };
+            pintarMarcador(c);
+        });
+        (() => {
+            const el = document.createElement('div');
+            el.className = 'base-mk';
+            el.innerHTML = '<span class="material-icons-round">warehouse</span>';
+            new maplibregl.Marker({ element: el }).setLngLat([BASE.lng, BASE.lat])
+                .setPopup(new maplibregl.Popup({ offset: 22, closeButton: false })
+                    .setHTML(`<div class="pop"><div class="pop-ey">Inicio y fin de ruta</div><div class="pop-addr">${BASE.addr}</div></div>`))
+                .addTo(map);
+        })();
+
+        // ── Camión animado recorriendo la ruta optimizada (simulación visual) ──
+        const camion = (() => {
+            const el = document.createElement('div');
+            el.className = 'truck';
+            el.innerHTML = '<span class="material-icons-round">local_shipping</span>';
+            el.style.display = 'none';
+            const mk = new maplibregl.Marker({ element: el }).setLngLat([BASE.lng, BASE.lat]).addTo(map);
+            const DURACION_MS = 22000;  // una vuelta completa
+            let coords = null, acum = [], total = 0, t0 = 0;
+            const dist = (a, b) => Math.hypot((b[0] - a[0]) * Math.cos(a[1] * Math.PI / 180), b[1] - a[1]);
+            function setRuta(c) {
+                coords = c && c.length > 1 ? c : null;
+                acum = [0];
+                if (coords) for (let i = 1; i < coords.length; i++) acum.push(acum[i - 1] + dist(coords[i - 1], coords[i]));
+                total = acum[acum.length - 1];
+                t0 = performance.now();
+            }
+            function cuadro(ahora) {
+                if (coords && total > 0) {
+                    const d = ((ahora - t0) % DURACION_MS) / DURACION_MS * total;
+                    let i = 1;
+                    while (i < acum.length - 1 && acum[i] < d) i++;
+                    const seg = acum[i] - acum[i - 1] || 1, f = (d - acum[i - 1]) / seg;
+                    const a = coords[i - 1], b = coords[i];
+                    mk.setLngLat([a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]);
+                }
+                requestAnimationFrame(cuadro);
+            }
+            requestAnimationFrame(cuadro);
+            return { el, setRuta };
+        })();
+
+        // ═══════════════════ OPTIMIZACIÓN DE RUTA ═══════════════════
+        // Distancias reales por calle: matriz de OSRM (respeta sentidos de circulación).
+        const PUNTOS = [BASE, ...C];
+        let MATRIZ = null, matrizLista = false;
+        let fuenteDistancias = 'estimadas (línea recta × 1.3)';
+        const indice = p => p === BASE ? 0 : C.indexOf(p) + 1;
+
+        // El servidor público de OSRM limita las peticiones seguidas: se hacen en fila,
+        // con al menos 1.1 s entre una y otra, y con hasta 3 intentos.
+        let colaOSRM = Promise.resolve();
+        function pedirOSRM(url) {
+            const tarea = colaOSRM.then(async () => {
+                for (let intento = 1; intento <= 3; intento++) {
+                    try {
+                        const r = await fetch(url);
+                        const j = await r.json();
+                        if (j.code === 'Ok') return j;
+                        throw new Error(j.code || r.status);
+                    } catch (e) {
+                        if (intento === 3) throw e;
+                        await new Promise(ok => setTimeout(ok, 1500 * intento));
+                    } finally {
+                        await new Promise(ok => setTimeout(ok, 1100));
+                    }
+                }
+            });
+            colaOSRM = tarea.catch(() => { });
+            return tarea;
+        }
+
+        async function cargarMatriz() {
+            try {
+                const coords = PUNTOS.map(p => `${p.lng},${p.lat}`).join(';');
+                const j = await pedirOSRM(`${OSRM}/table/v1/driving/${coords}?annotations=distance`);
+                if (j.code !== 'Ok' || !j.distances) throw new Error(j.code);
+                MATRIZ = j.distances;
+                fuenteDistancias = 'por calles reales (OSRM · OpenStreetMap)';
+            } catch (e) {
+                console.warn('OSRM no disponible, se usan distancias estimadas', e);
+            }
+        }
+        function haversineKm(a, b) {
+            const R = 6371, rad = x => x * Math.PI / 180;
+            const dLat = rad(b.lat - a.lat), dLng = rad(b.lng - a.lng);
+            const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLng / 2) ** 2;
+            return 2 * R * Math.asin(Math.sqrt(h));
+        }
+        function distKm(a, b) {
+            const d = MATRIZ && MATRIZ[indice(a)][indice(b)];
+            return d != null ? d / 1000 : haversineKm(a, b) * FACTOR_CALLES;
+        }
+        // Longitud total: base → contenedores en orden → base.
+        function longitudRuta(ruta) {
+            const pts = [BASE, ...ruta, BASE];
+            let km = 0;
+            for (let i = 0; i < pts.length - 1; i++) km += distKm(pts[i], pts[i + 1]);
+            return km;
+        }
+        // Paso 1 — vecino más cercano: desde la base, ir siempre al contenedor pendiente más cercano.
+        function vecinoMasCercano(pendientes) {
+            const resto = pendientes.slice(), ruta = [];
+            let actual = BASE;
+            while (resto.length) {
+                let k = 0;
+                for (let i = 1; i < resto.length; i++) if (distKm(actual, resto[i]) < distKm(actual, resto[k])) k = i;
+                actual = resto.splice(k, 1)[0];
+                ruta.push(actual);
+            }
+            return ruta;
+        }
+        // Paso 2 — mejora 2-opt: invierte tramos de la ruta mientras eso la haga más corta.
+        function mejora2opt(ruta) {
+            let mejor = ruta.slice(), mejoro = true;
+            while (mejoro) {
+                mejoro = false;
+                for (let i = 0; i < mejor.length - 1; i++) {
+                    for (let j = i + 1; j < mejor.length; j++) {
+                        const cand = [...mejor.slice(0, i), ...mejor.slice(i, j + 1).reverse(), ...mejor.slice(j + 1)];
+                        if (longitudRuta(cand) < longitudRuta(mejor) - 1e-9) { mejor = cand; mejoro = true; }
+                    }
+                }
+            }
+            return mejor;
+        }
+
+        // Trazo de la ruta siguiendo las calles (con caché); si falla, línea recta.
+        const cacheTrazos = {};
+        async function trazoPorCalles(puntos) {
+            const clave = puntos.map(p => p.id).join('-');
+            if (cacheTrazos[clave]) return cacheTrazos[clave];
+            try {
+                const coords = puntos.map(p => `${p.lng},${p.lat}`).join(';');
+                const j = await pedirOSRM(`${OSRM}/route/v1/driving/${coords}?overview=full&geometries=geojson`);
+                return cacheTrazos[clave] = j.routes[0].geometry.coordinates;
+            } catch (e) {
+                return puntos.map(p => [p.lng, p.lat]);
+            }
+        }
+
+        // Búsqueda exacta (prueba todas las combinaciones con poda): garantiza la ruta más corta.
+        // Es viable con pocos contenedores; con muchos se usa vecino más cercano + 2-opt.
+        function rutaExacta(pendientes) {
+            let mejor = null, mejorKm = Infinity;
+            const usado = new Array(pendientes.length).fill(false), actual = [];
+            (function explorar(desde, km) {
+                if (km >= mejorKm) return;  // poda: ya es peor que la mejor encontrada
+                if (actual.length === pendientes.length) {
+                    const total = km + distKm(desde, BASE);
+                    if (total < mejorKm) { mejorKm = total; mejor = actual.slice(); }
+                    return;
+                }
+                pendientes.forEach((c, i) => {
+                    if (usado[i]) return;
+                    usado[i] = true; actual.push(c);
+                    explorar(c, km + distKm(desde, c));
+                    actual.pop(); usado[i] = false;
+                });
+            })(BASE, 0);
+            return mejor || [];
+        }
+        function optimizarOrden(pendientes) {
+            return pendientes.length <= 8 ? rutaExacta(pendientes) : mejora2opt(vecinoMasCercano(pendientes));
+        }
+
+        const promedio = arr => arr.length ? Math.round(arr.reduce((s, c) => s + c.pct, 0) / arr.length) : 0;
+        let ordenPrevio = null, versionRuta = 0, flashId = null;
+
+        function recalcularRuta() {
+            const rutaFija = C.slice();  // ruta tradicional: todos los contenedores, siempre en el mismo orden
+            rutaOpt = optimizarOrden(C.filter(c => c.pct >= UMBRAL_RECOLECCION));
+            const kmFija = longitudRuta(rutaFija);
+            const kmOpt = rutaOpt.length ? longitudRuta(rutaOpt) : 0;
+            const ahorro = kmFija ? Math.round((1 - kmOpt / kmFija) * 100) : 0;
+            const litros = (kmFija - kmOpt) * LITROS_POR_KM;
+            const co2 = litros * KG_CO2_POR_LITRO;
+
+            const $ = id => document.getElementById(id);
+            $('sb-fija').textContent = kmFija.toFixed(2) + ' km';
+            $('sb-opt').textContent = kmOpt.toFixed(2) + ' km';
+            $('sb-ahorro').textContent = `↓ ${ahorro}% menos km · ${litros.toFixed(2)} L diésel · ${co2.toFixed(2)} kg CO₂ por recorrido`;
+            $('st-ahorro').textContent = ahorro + '%';
+            $('st-prom').textContent = promedio(C) + '%';
+            const crit = C.filter(c => c.lv === 'crit').length;
+            $('st-crit').textContent = crit + (crit === 1 ? ' crítico' : ' críticos');
+            const pf = promedio(rutaFija), po = promedio(rutaOpt);
+            $('ef-fija').textContent = pf + '%';
+            $('ef-fija-bar').style.width = pf + '%';
+            $('ef-opt').textContent = po + '%';
+            $('ef-opt-bar').style.width = po + '%';
+            const orden = rutaOpt.map(c => '#' + c.id).join(' → ');
+            $('ef-nota').innerHTML = (rutaOpt.length
+                ? `La ruta optimizada visita <b>${rutaOpt.length} de ${C.length}</b> contenedores: Base → ${orden} → Base. El camión ya no se detiene en contenedores casi vacíos.`
+                : 'Ningún contenedor llega al 60%: hoy no hace falta salir a recolectar.')
+                + `<br><span style="opacity:.75">Distancias ${fuenteDistancias}.</span>`;
+
+            C.forEach(c => pintarMarcador(c, c.id === flashId));  // números de parada
+
+            if (ordenPrevio !== null && orden !== ordenPrevio) {
+                mostrarToast(`<b>🗺 Ruta recalculada</b><br>Ahora visita ${rutaOpt.length} de ${C.length} contenedores · ${ahorro}% menos km que la ruta fija.`);
+            }
+            ordenPrevio = orden;
+
+            // Trazos por calles (asíncrono; se descarta si llegó un cálculo más nuevo)
+            const v = ++versionRuta;
+            if (!matrizLista) return;
+            Promise.all([
+                trazoPorCalles([BASE, ...rutaFija, BASE]),
+                rutaOpt.length ? trazoPorCalles([BASE, ...rutaOpt, BASE]) : Promise.resolve(null)
+            ]).then(([tf, to]) => {
+                if (v !== versionRuta) return;
+                geoFija = fc(tf);
+                geoOpt = fc(to);
+                if (map.getSource('ruta-fija')) {
+                    map.getSource('ruta-fija').setData(geoFija);
+                    map.getSource('ruta-opt').setData(geoOpt);
+                }
+                camion.setRuta(to);
+                visibilidadRuta();
+            });
+        }
+
+        function actualizarContenedor(c, flash = false) {
+            c.lv = nivelDe(c.pct);
+            renderLista();
+            flashId = flash ? c.id : null;
+            recalcularRuta();   // también redibuja los marcadores
+            flashId = null;
+        }
+
+        recalcularRuta();                    // cálculo inmediato con distancias estimadas
+        cargarMatriz().then(() => {          // y en cuanto llegan las distancias reales, se recalcula
+            matrizLista = true;
+            ordenPrevio = null;
+            recalcularRuta();
+        });
+
+        function togRte(el) { rOn = !rOn; visibilidadRuta(); el.classList.toggle('on', rOn); }
+        function doOpt() {
+            recalcularRuta();
+            rOn = true; visibilidadRuta();
+            document.getElementById('rte-chip').classList.add('on');
+            const b = new maplibregl.LngLatBounds();
+            [BASE, ...rutaOpt].forEach(p => b.extend([p.lng, p.lat]));
+            map.fitBounds(b, { padding: { top: 80, bottom: 100, left: 300, right: 100 }, duration: 900 });
+        }
+
+        // ═══════════════════ DATOS EN VIVO (MQTT ← EcoSensor en Wokwi) ═══════════════════
+        function alRecibirEstado(d, retenido) {
+            const c = C.find(x => x.id === SENSOR_A_CONTENEDOR[d.id]);
+            if (!c) return;
+            const antes = c.lv;
+            Object.assign(c, { pct: d.llenado, bateria: d.bateria, tapa: d.tapa, aperturas: d.aperturas, vivo: true });
+            if (!retenido) ultimoDato = Date.now();
+            actualizarContenedor(c, !retenido);
+            document.getElementById('lp-pct').textContent = c.pct + '% lleno';
+            document.getElementById('lp-pct').style.color = COLM[c.lv];
+            document.getElementById('lp-sub').textContent = `${c.addr} · Bat ${c.bateria}% · Tapa ${c.tapa}`;
+            if (!retenido && c.lv === 'crit' && antes !== 'crit') {
+                mostrarToast(`<b>⚠ Alerta de recolección</b><br>${c.addr} llegó al ${c.pct}%. La ruta se recalculó.`);
+                abrirPopup(c);
+            }
+            if (!retenido && d.alerta_bateria) {
+                mostrarToast(`<b>🔋 Batería baja</b><br>EcoSensor ${d.id}: ${d.bateria}%`);
+            }
+        }
+
+        let puntosApp = 1240;
+        function alRecibirDeposito(d) {
+            puntosApp += d.puntos;
+            document.getElementById('pts-num').textContent = puntosApp.toLocaleString('es-MX');
+            mostrarToast(`<b>♻ Depósito válido</b><br>${d.usuario} ganó +${d.puntos} pts en ${d.contenedor} (el nivel subió ${d.aumento_pct}%).`);
+        }
+
+        function conectarMQTT() {
+            if (!window.mqtt) { mqttConectado = false; return; }
+            const cliente = mqtt.connect(MQTT_URL, {
+                clientId: 'ecoloop-dashboard-' + Math.random().toString(16).slice(2, 10),
+                reconnectPeriod: 5000, connectTimeout: 10000
+            });
+            cliente.on('connect', () => {
+                mqttConectado = true;
+                cliente.subscribe([MQTT_BASE + '+/estado', MQTT_BASE + '+/depositos']);
+            });
+            cliente.on('close', () => { mqttConectado = false; });
+            cliente.on('message', (topic, payload, packet) => {
+                let d;
+                try { d = JSON.parse(payload.toString()); } catch { return; }
+                if (topic.endsWith('/estado')) alRecibirEstado(d, packet.retain);
+                else if (topic.endsWith('/depositos') && !packet.retain) alRecibirDeposito(d);
+            });
+        }
+        conectarMQTT();
+
+        // Indicador de conexión (barra inferior y panel EN VIVO)
+        setInterval(() => {
+            const seg = Math.round((Date.now() - ultimoDato) / 1000);
+            let txt, vivo;
+            if (!mqttConectado) { txt = 'Sin conexión · datos simulados'; vivo = 'datos simulados'; }
+            else if (!ultimoDato) { txt = 'Conectado · esperando al EcoSensor (Wokwi)'; vivo = 'esperando sensor'; }
+            else if (seg <= 15) { txt = `En vivo · EcoSensor EL-001 · hace ${seg} s`; vivo = '1 sensor en vivo'; }
+            else { txt = `EcoSensor sin señal · último dato hace ${seg} s`; vivo = 'sensor sin señal'; }
+            document.getElementById('sb-estado').textContent = txt;
+            document.getElementById('st-vivo').textContent = vivo;
+            document.getElementById('live-panel').classList.toggle('on', Boolean(mqttConectado && ultimoDato && seg <= 15));
+            document.getElementById('lp-titulo').textContent = 'EcoSensor EL-001 · ' + (ultimoDato ? (seg <= 15 ? `en vivo · hace ${seg} s` : `sin señal · ${seg} s`) : (mqttConectado ? 'esperando a Wokwi' : 'sin conexión'));
+        }, 1000);
+
+        // ═══════════════════ VISTAS ═══════════════════
         function sw(v, btn) {
             document.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('on'));
             btn.classList.add('on');
             const m = document.getElementById('munic'), ci = document.getElementById('cit');
-            if (v === 'm') { m.style.display = 'flex'; ci.classList.remove('show'); setTimeout(() => map.invalidateSize(), 50); }
+            if (v === 'm') { m.style.display = 'flex'; ci.classList.remove('show'); setTimeout(() => map.resize(), 50); }
             else { m.style.display = 'none'; ci.classList.add('show'); }
         }
 
+        // Mapa de la app ciudadana (mismo estilo tipo Uber)
         let cmR = false;
         function st(n) {
             document.querySelectorAll('.ph-tab').forEach(t => t.classList.remove('show'));
             document.getElementById('t-' + n).classList.add('show');
             if (n === 'mapa' && !cmR) {
                 cmR = true;
-                const cm = L.map('cmap', { zoomControl: false, attributionControl: false }).setView([18.8150, -98.9570], 15);
-                L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}').addTo(cm);
-                L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', { opacity: .9 }).addTo(cm);
-                C.forEach(c => {
-                    const ic = L.divIcon({ className: '', html: `<div style="width:12px;height:12px;border-radius:50%;background:${COL[c.lv]};border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35)"></div>`, iconSize: [12, 12], iconAnchor: [6, 6] });
-                    L.marker([c.lat, c.lng], { icon: ic }).addTo(cm);
+                const cm = new maplibregl.Map({
+                    container: 'cmap', style: stadiaFalla ? RESPALDO_URL.str : ESTILO_URL.str,
+                    center: [-98.9575, 18.8158], zoom: 14.4, attributionControl: false
                 });
-                const ui = L.divIcon({ className: '', html: `<div style="width:14px;height:14px;border-radius:50%;background:#1565C0;border:3px solid #fff;box-shadow:0 0 0 5px rgba(21,101,192,.2)"></div>`, iconSize: [14, 14], iconAnchor: [7, 7] });
-                L.marker([18.8175, -98.9580], { icon: ui }).addTo(cm);
-                setTimeout(() => cm.invalidateSize(), 100);
+                let cmRespaldo = stadiaFalla;
+                cm.on('style.load', () => { if (cmRespaldo) aplicarPaletaUber(cm); });
+                cm.on('error', e => {
+                    const url = String(e?.error?.url || '') + String(e?.error?.message || '');
+                    if (!cmRespaldo && url.includes('stadiamaps.com')) { cmRespaldo = true; cm.setStyle(RESPALDO_URL.str, { diff: false }); }
+                });
+                C.forEach(c => {
+                    const el = document.createElement('div');
+                    el.innerHTML = `<div style="width:16px;height:16px;border-radius:50%;background:${COLM[c.lv]};border:3px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.4)"></div>`;
+                    new maplibregl.Marker({ element: el }).setLngLat([c.lng, c.lat]).addTo(cm);
+                });
+                const yo = document.createElement('div');
+                yo.innerHTML = '<div style="width:16px;height:16px;border-radius:50%;background:#2563EB;border:3px solid #fff;box-shadow:0 0 0 7px rgba(37,99,235,.2)"></div>';
+                new maplibregl.Marker({ element: yo }).setLngLat([-98.9580, 18.8175]).addTo(cm);
+                setTimeout(() => cm.resize(), 100);
             }
         }
     </script>

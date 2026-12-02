@@ -4,7 +4,7 @@
   "editor": "wokwi",
   "parts": [
     { "type": "board-esp32-devkit-c-v4", "id": "esp", "top": 0, "left": 0, "attrs": {} },
-    { "type": "wokwi-hcsr04", "id": "ultrasonico", "top": -172.5, "left": -129.5, "attrs": { "distance": "90" } },
+    { "type": "wokwi-hc-sr04", "id": "ultrasonico", "top": -172.5, "left": -129.5, "attrs": { "distance": "90" } },
     { "type": "board-ssd1306", "id": "oled", "top": -112.06, "left": 172.03, "attrs": { "i2cAddress": "0x3c" } },
     { "type": "wokwi-slide-switch", "id": "tapa", "top": 33.2, "left": -186.9, "attrs": {} },
     { "type": "wokwi-pushbutton", "id": "nfc", "top": 121.4, "left": -211.2, "attrs": { "color": "blue", "label": "NFC" } },

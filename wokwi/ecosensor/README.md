@@ -55,6 +55,15 @@ Simulación del bote inteligente de EcoLoop en [Wokwi](https://wokwi.com), un si
 
 > Si al iniciar la pantalla dice "Tapa ABIERTA", mueve el interruptor una vez: esa es la posición de cerrada.
 
+## Verlo en el dashboard municipal
+
+1. Abre `paginas/prototipo-dashboard.html` (o el sitio en GitHub Pages) **mientras la simulación de Wokwi está corriendo**.
+2. La barra inferior pasa de "Conectando…" a **"En vivo · EcoSensor EL-001"**. El contenedor de *Av. Emiliano Zapata #789* muestra la etiqueta **EN VIVO**.
+3. Cambia la distancia del HC-SR04 en Wokwi: en unos 5 s cambia el color del contenedor en el mapa y **la ruta optimizada se recalcula sola** (km, litros de diésel y CO₂).
+4. Haz un depósito válido (NFC → abrir → bajar distancia → cerrar): aparece un aviso en el dashboard y suben los puntos en la vista *Ciudadano*.
+
+Tip para la presentación: pon Wokwi y el dashboard lado a lado en la pantalla.
+
 ## Diferencias con el bote real (para explicarlas si preguntan)
 
 - **LoRa → WiFi:** Wokwi no simula LoRa. El formato de los datos es el mismo; solo cambia el medio de transmisión.

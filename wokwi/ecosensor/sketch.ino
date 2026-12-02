@@ -36,7 +36,7 @@
 
 // ───────────────────────── Identidad del contenedor ─────────────────────────
 const char* ID_CONTENEDOR = "EL-001";
-const char* DIRECCION     = "Av. Morelos #234";
+const char* DIRECCION     = "Av. Emiliano Zapata #789";
 const float LATITUD       = 18.8098;
 const float LONGITUD      = -98.9560;
 
