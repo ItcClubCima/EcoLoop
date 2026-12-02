@@ -1,6 +1,6 @@
 # Diseño de EcoLoop
 
-Lenguaje visual compartido por `index.html`, `paginas/prototipo-dashboard.html`, `paginas/pitch-interactivo.html` y `paginas/prototipo-3d.html`.
+Lenguaje visual compartido por `index.html`, `paginas/prototipo-dashboard.html`, `paginas/laboratorio-rutas.html`, `paginas/pitch-interactivo.html` y `paginas/prototipo-3d.html`.
 
 ## Idea
 
@@ -45,7 +45,7 @@ Umbrales (iguales al firmware): < 40 % verde · 40–79 % ámbar · ≥ 80 % roj
 - **Tarjeta en vivo** del EcoSensor: punto de estado (verde con latido = en vivo, ámbar = sin señal), cifra grande, barra y metadatos.
 - **Itinerario** de paradas con línea vertical; base cuadrada, paradas numeradas en círculo negro, hechas en verde con check, activa con latido.
 - **Marcadores**: píldora blanca con indicador y %, roja si ≥ 80 %, verde con "Recolectando…" durante la parada, anillo verde si es el sensor en vivo.
-- **Camión 3D**: piezas `fill-extrusion` (caja verde con costillas, cabina negra, parabrisas, llantas) generadas cada cuadro según posición y rumbo; escala con el zoom para seguir siendo visible. Sombra suave en el piso.
+- **Camión 3D** (`recursos/js/camion3d.js`, compartido): compactador de ~10 × 2.5 × 3.6 m hecho con piezas `fill-extrusion` (caja verde con costillas, techo, tolva, cabina negra con ventanas y parabrisas, torreta ámbar, espejos, llantas traseras dobles), recalculadas según posición y rumbo. La escala es **pareja en largo, ancho y alto** (≈ 6× real de cerca, hasta 22× al alejarse) para que nunca se aplaste. Sombra suave en el piso.
 - **Ruta**: casing blanco + línea con `line-gradient` (verde recorrido → tinta pendiente). Ruta fija opcional en gris punteado.
 - **Edificios 3D**: `fill-extrusion` sobre `openmaptiles/building` (7 m si OSM no trae altura, tono más oscuro a más altura), luz lateral y cielo con niebla de horizonte; visibles al inclinar (botón 3D o modo "seguir camión", cámara de persecución a 66°).
 - **Avisos**: tarjeta negra (blanca en oscuro) con ícono de color, `aria-live`, máximo 3, 4.8 s.
@@ -58,3 +58,8 @@ Umbrales (iguales al firmware): < 40 % verde · 40–79 % ámbar · ≥ 80 % roj
 ## Honestidad de datos
 
 Cada número es en vivo, calculado o marcado como simulado/supuesto: "simulado en Wokwi", "Perfil de demostración", "Lectura de ejemplo · valores simulados", nota de supuestos de diésel y CO₂.
+
+## Laboratorio de rutas
+
+Explica el algoritmo con el mismo lenguaje del mapa: gris punteado = opciones que se evalúan (con etiqueta de km), tinta = ruta armada, rojo punteado = tramos que 2-opt quita, verde = tramo elegido y ruta final por calles. Panel con narración (`aria-live`), pasos 1–6 con check, tabla de distancias en escala de tinta, barras de comparación y ahorro. Reproducción con pausa, paso a paso y velocidad 1× / 2× / 4×. La ruta fija de comparación pasa por todos los contenedores en su mejor orden, para que el ahorro medido sea solo el de no visitar los vacíos.
+
