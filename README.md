@@ -2,7 +2,7 @@
 
 Proyecto desarrollado para InnovaTecNM 2026. EcoLoop es un sistema de gestion inteligente de reciclaje para municipios: contenedores con sensores IoT, optimizacion de rutas de recoleccion y una aplicacion ciudadana con sistema de puntos por reciclar.
 
-Este repositorio funciona como repositorio de evidencias del proyecto: reune el prototipo funcional, el sketch tecnico 3D, el pitch interactivo y el material grafico de soporte.
+Este repositorio funciona como repositorio de evidencias del proyecto: reune el prototipo de interfaz (con datos simulados), el sketch tecnico 3D, el pitch interactivo y el material grafico de soporte.
 
 ## Ver el proyecto
 
@@ -38,7 +38,7 @@ EcoLoop/
 | paginas/prototipo-3d.html | Sketch tecnico en 3D que muestra las fases del proyecto. |
 | paginas/pitch-interactivo.html | Presentacion interactiva del proyecto: bote inteligente 3D, mapeo de rutas y sistema de puntos. |
 | recursos/imagenes/arquitectura-hardware.png | Diagrama de la arquitectura de hardware del contenedor inteligente. |
-| recursos/imagenes/infografia-general.png | Infografia general que resume el proyecto. |
+| recursos/imagenes/infografia-general.png | Infografia general que resume el proyecto (generada con apoyo de IA, NotebookLM). |
 
 ## Como verlo localmente
 
@@ -59,10 +59,20 @@ cd EcoLoop
 - Los nombres de archivos y carpetas usan minusculas y guiones (kebab-case) para evitar problemas de compatibilidad entre sistemas operativos y en URLs.
 - Todos los enlaces internos son relativos, por lo que el proyecto funciona igual en local, en GitHub Pages o en cualquier hosting estatico.
 
+## Fuentes
+
+1. SEMARNAT (2020). Diagnostico Basico para la Gestion Integral de los Residuos (DBGIR) 2020. 120,128 t/dia de residuos solidos urbanos (aprox. 44 millones t/año); 46.42% organico aprovechable, 31.56% potencialmente reciclable.
+2. PLoS ONE (2024). Piloto de contenedores IoT con rutas dinamicas en Lahore, Pakistan: -29% de combustible y emisiones, +32% de eficiencia de ruta.
+3. ISPRS Archives XLVIII-G (2025). Dubai: -19.1% de CO2 solo con optimizacion de rutas (preliminar).
+4. Kuzhin et al. (2024). Optimizacion de rutas basada en datos: -25% de distancia, -10% de combustible.
+5. LGPGIR, Ley General de Cambio Climatico y Agenda 2030 de la ONU (ODS 11, 12 y 13).
+
+Supuestos: los datos del dashboard y de la app son simulados para la demostracion. El ahorro esperado de EcoLoop se toma del rango de los estudios 2 a 4 (10 a 30% de combustible). Costo de hardware por unidad: $1,400 MXN.
+
 ## Autores
 
 Equipo EcoLoop, ITC Club CIMA.
 
 ## Estado
 
-Prototipo funcional, InnovaTecNM 2026.
+Prototipo de interfaz con datos simulados, InnovaTecNM 2026. Siguiente paso: simulacion del hardware (ESP32) en Wokwi conectada al dashboard.

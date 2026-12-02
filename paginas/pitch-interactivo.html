@@ -565,9 +565,10 @@ h2.sr-only{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip
           <div class="hero-sub">Bote inteligente · Rutas óptimas · Puntos por reciclaje</div>
           <div class="hero-stats">
             <div class="hstat"><div class="hstat-val">44M</div><div class="hstat-lbl">ton/año México</div></div>
-            <div class="hstat"><div class="hstat-val">&lt;10%</div><div class="hstat-lbl">se recicla</div></div>
-            <div class="hstat"><div class="hstat-val">92%</div><div class="hstat-lbl">potencial reciclable</div></div>
+            <div class="hstat"><div class="hstat-val">78%</div><div class="hstat-lbl">es aprovechable</div></div>
+            <div class="hstat"><div class="hstat-val">31.6%</div><div class="hstat-lbl">potencial reciclable</div></div>
           </div>
+          <div style="font-size:10px;opacity:.7;margin-top:6px">Fuente: SEMARNAT, DBGIR 2020 [1] · ver diapositiva «Fuentes»</div>
         </div>
         <div style="margin-top:12px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
           <div style="background:var(--cr);border-radius:10px;padding:12px;border-left:3px solid var(--lg);text-align:center">
@@ -645,12 +646,12 @@ h2.sr-only{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip
         </div>
         <div style="margin-top:10px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
           <div style="background:var(--cr);border-radius:10px;padding:10px;text-align:center">
-            <div style="font-family:'Space Grotesk',sans-serif;font-size:20px;font-weight:700;color:var(--dg)">35%</div>
-            <div style="font-size:10px;color:var(--gry);margin-top:2px">Ahorro de combustible</div>
+            <div style="font-family:'Space Grotesk',sans-serif;font-size:20px;font-weight:700;color:var(--dg)">10–30%</div>
+            <div style="font-size:10px;color:var(--gry);margin-top:2px">Menos combustible (estudios [2]–[4])</div>
           </div>
           <div style="background:var(--cr);border-radius:10px;padding:10px;text-align:center">
-            <div style="font-family:'Space Grotesk',sans-serif;font-size:20px;font-weight:700;color:var(--dg)">-28%</div>
-            <div style="font-size:10px;color:var(--gry);margin-top:2px">Emisiones CO₂</div>
+            <div style="font-family:'Space Grotesk',sans-serif;font-size:20px;font-weight:700;color:var(--dg)">−29%</div>
+            <div style="font-size:10px;color:var(--gry);margin-top:2px">Emisiones en piloto IoT [2]</div>
           </div>
           <div style="background:var(--cr);border-radius:10px;padding:10px;text-align:center">
             <div style="font-family:'Space Grotesk',sans-serif;font-size:20px;font-weight:700;color:var(--dg)">En vivo</div>
@@ -693,7 +694,7 @@ h2.sr-only{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip
           </div>
           <div class="fstep">
             <div class="fstep-ico">✅</div>
-            <div class="fstep-lbl">Sensor verifica</div>
+            <div class="fstep-lbl">Tapa + nivel validan</div>
             <div class="fstep-sub">Antifraude</div>
           </div>
           <div class="fstep">
@@ -710,6 +711,9 @@ h2.sr-only{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip
         <div style="margin-top:10px;background:#FFF3E0;border-radius:10px;padding:10px 14px;display:flex;align-items:center;gap:10px;font-size:12px;color:#7C4A00">
           <span style="font-size:18px">💡</span>
           <span>500 pts = 10% descuento en tienda local &nbsp;|&nbsp; 800 pts = 50 MB de datos &nbsp;|&nbsp; 2,000 pts = descuento en pago de agua</span>
+        </div>
+        <div style="margin-top:8px;background:var(--cr);border-radius:10px;padding:10px 14px;font-size:11px;color:var(--txt);line-height:1.45;border-left:3px solid var(--acc)">
+          <b>🛡️ Antifraude:</b> un depósito solo suma puntos si, tras escanear el QR/NFC, el sensor de tapa detecta apertura <b>y</b> el sensor ultrasónico registra que el nivel subió. Máximo 10 depósitos con puntos por usuario al día. Como el sensor no distingue el tipo de residuo, el bono de «reciclable clasificado» se valida por muestreo del personal de recolección y una mala separación reiterada resta puntos.
         </div>
       </div>
 
@@ -753,9 +757,63 @@ h2.sr-only{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip
           </div>
         </div>
         <div style="margin-top:10px;background:var(--dg);border-radius:12px;padding:14px 18px;text-align:center">
-          <div style="font-family:'Space Grotesk',sans-serif;font-size:14px;color:#fff;font-weight:600">Inversión inicial para primer prototipo</div>
+          <div style="font-family:'Space Grotesk',sans-serif;font-size:14px;color:#fff;font-weight:600">Costo de hardware por unidad EcoSensor</div>
           <div style="font-family:'Space Grotesk',sans-serif;font-size:28px;color:var(--amb);font-weight:700;margin:4px 0">$1,400 MXN</div>
-          <div style="font-size:11px;color:var(--mint)">Fase 0 activa · Arquitectura completa · TECNM Morelos</div>
+          <div style="font-size:11px;color:var(--mint)">Fase 1: prototipo virtual en simulador · Arquitectura completa · TecNM Morelos</div>
+        </div>
+      </div>
+
+      <!-- SLIDE 6: SUSTENTABILIDAD Y CICLO DE VIDA -->
+      <div class="slide">
+        <div style="font-family:'Space Grotesk',sans-serif;font-size:15px;font-weight:600;color:var(--dg);margin-bottom:10px">Sustentabilidad — 3 dimensiones y ciclo de vida del EcoSensor</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
+          <div style="background:#E8F5EE;border-radius:10px;padding:10px;border-top:3px solid var(--mg)">
+            <div style="font-size:11px;font-weight:600;color:var(--mg);text-transform:uppercase;letter-spacing:.5px">Ambiental</div>
+            <div style="font-size:11px;color:var(--gry);margin-top:4px;line-height:1.4">Menos km recorridos por camiones, menos combustible y CO₂. Más residuos separados y aprovechados.</div>
+          </div>
+          <div style="background:#FDF5E0;border-radius:10px;padding:10px;border-top:3px solid var(--amb)">
+            <div style="font-size:11px;font-weight:600;color:#B8860B;text-transform:uppercase;letter-spacing:.5px">Social</div>
+            <div style="font-size:11px;color:var(--gry);margin-top:4px;line-height:1.4">Incentivos para que la ciudadanía separe sus residuos. Calles más limpias y contenedores sin desbordarse.</div>
+          </div>
+          <div style="background:#E8EEF5;border-radius:10px;padding:10px;border-top:3px solid #1A4A7A">
+            <div style="font-size:11px;font-weight:600;color:#1A4A7A;text-transform:uppercase;letter-spacing:.5px">Económica</div>
+            <div style="font-size:11px;color:var(--gry);margin-top:4px;line-height:1.4">Ahorro en combustible y horas de recolección para el municipio. Clientes nuevos para comercios locales.</div>
+          </div>
+        </div>
+        <div style="font-size:12px;font-weight:500;color:var(--gry);margin:10px 0 6px">Ciclo de vida del dispositivo — que la solución no genere su propio problema</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <div style="background:var(--cr);border-radius:10px;padding:10px;border-left:3px solid var(--lg)">
+            <div style="font-size:12px;font-weight:600;color:var(--dg)">🧱 Materiales</div>
+            <div style="font-size:11px;color:var(--gry);margin-top:3px;line-height:1.4">Se instala en contenedores existentes (no se fabrican botes nuevos). Soportes impresos en plástico reciclado.</div>
+          </div>
+          <div style="background:var(--cr);border-radius:10px;padding:10px;border-left:3px solid var(--lg)">
+            <div style="font-size:12px;font-weight:600;color:var(--dg)">⚡ Uso</div>
+            <div style="font-size:11px;color:var(--gry);margin-top:3px;line-height:1.4">ESP32 en modo de bajo consumo (deep sleep): mide cada 15 min y despierta al abrir la tapa. Batería de 25–30 días.</div>
+          </div>
+          <div style="background:var(--cr);border-radius:10px;padding:10px;border-left:3px solid var(--lg)">
+            <div style="font-size:12px;font-weight:600;color:var(--dg)">🔧 Reparación</div>
+            <div style="font-size:11px;color:var(--gry);margin-top:3px;line-height:1.4">Diseño modular con conectores, sin soldar todo a una placa: se cambia solo la pieza dañada y se alarga la vida del equipo.</div>
+          </div>
+          <div style="background:var(--cr);border-radius:10px;padding:10px;border-left:3px solid var(--acc)">
+            <div style="font-size:12px;font-weight:600;color:var(--dg)">♻️ Fin de vida</div>
+            <div style="font-size:11px;color:var(--gry);margin-top:3px;line-height:1.4">Las baterías LiPo y placas se recuperan con un plan de manejo (LGPGIR) y van a acopio autorizado de residuos electrónicos.</div>
+          </div>
+        </div>
+        <div style="margin-top:10px;background:var(--dg);border-radius:10px;padding:10px 14px;font-size:11px;color:var(--mint);text-align:center">
+          Alineado con ODS 11 (ciudades sostenibles) · ODS 12 (producción y consumo responsables) · ODS 13 (acción por el clima)
+        </div>
+      </div>
+
+      <!-- SLIDE 7: FUENTES -->
+      <div class="slide">
+        <div style="font-family:'Space Grotesk',sans-serif;font-size:15px;font-weight:600;color:var(--dg);margin-bottom:10px">Fuentes y supuestos</div>
+        <div style="display:flex;flex-direction:column;gap:7px;font-size:11px;color:var(--txt);line-height:1.45">
+          <div style="background:var(--cr);border-radius:8px;padding:8px 12px"><b>[1]</b> SEMARNAT (2020). <i>Diagnóstico Básico para la Gestión Integral de los Residuos (DBGIR) 2020.</i> Generación de 120,128 t/día de residuos sólidos urbanos (≈44 millones t/año); composición: 46.42% orgánico aprovechable, 31.56% potencialmente reciclable, 22.03% otros.</div>
+          <div style="background:var(--cr);border-radius:8px;padding:8px 12px"><b>[2]</b> PLoS ONE (2024). Piloto de contenedores IoT con sensor ultrasónico y rutas dinámicas en 10 zonas de Lahore, Pakistán: −29% de combustible y emisiones, +32% de eficiencia de ruta.</div>
+          <div style="background:var(--cr);border-radius:8px;padding:8px 12px"><b>[3]</b> ISPRS Archives XLVIII-G (2025). Dubái: −19.1% de CO₂ solo con optimización de rutas (resultados preliminares).</div>
+          <div style="background:var(--cr);border-radius:8px;padding:8px 12px"><b>[4]</b> Kuzhin et al. (2024). Optimización de rutas basada en datos: −25% de distancia y −10% de combustible.</div>
+          <div style="background:var(--cr);border-radius:8px;padding:8px 12px"><b>[5]</b> Marco legal: Ley General para la Prevención y Gestión Integral de los Residuos (LGPGIR); Ley General de Cambio Climático; Agenda 2030 de la ONU (ODS 11, 12 y 13).</div>
+          <div style="background:#FFF3E0;border-radius:8px;padding:8px 12px;color:#7C4A00"><b>Supuestos del proyecto:</b> los datos del dashboard y la app son <b>simulados</b> para la demostración. El ahorro de EcoLoop se estima en el rango de los estudios [2]–[4] (10–30% de combustible). Equivalencia de CO₂ del auto: ≈0.18 kg CO₂/km (auto compacto a gasolina, estimación). Precios de componentes: tiendas de electrónica en México, 2026.</div>
         </div>
       </div>
 
@@ -771,7 +829,7 @@ h2.sr-only{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-const SLIDES = ['Introducción','Bote EcoSensor 3D','Mapa de Rutas','Sistema de Puntos','Modelo de Negocio'];
+const SLIDES = ['Introducción','Bote EcoSensor 3D','Mapa de Rutas','Sistema de Puntos','Modelo de Negocio','Sustentabilidad','Fuentes'];
 let cur = 0;
 
 function goSlide(d){
