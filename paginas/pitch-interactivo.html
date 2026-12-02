@@ -1,1334 +1,1365 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>EcoLoop — Pitch Interactivo · InnovaTecNM 2026</title>
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%231A4731'/%3E%3Cpath d='M16 6C10.5 6 6 10.5 6 16s4.5 10 10 10 10-4.5 10-10S21.5 6 16 6zm0 2c1.8 0 3.4.6 4.8 1.6L10.6 19.8C9.2 18.2 8.4 16.2 8.4 14c0-4.2 3.4-6 7.6-6zm0 16c-1.8 0-3.4-.6-4.8-1.6l10.2-10.2c1.4 1.6 2.2 3.6 2.2 5.8 0 4.2-3.4 6-7.6 6z' fill='%2352B788' opacity='.9'/%3E%3Cpath d='M14 11l4 5-4 5' stroke='%2395D5B2' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-</head>
-<body>
-<style>
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap');
-*{box-sizing:border-box;margin:0;padding:0}
-:root{
-  --dg:#1A4731;--mg:#2D6A4F;--lg:#52B788;--mint:#95D5B2;
-  --acc:#E76F51;--amb:#F4A261;--wht:#fff;--txt:#1C2B22;--gry:#5A6A60;
-  --cr:#F0F7F2;
-}
-body{background:transparent;font-family:'DM Sans',sans-serif;color:var(--txt)}
-h2.sr-only{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-
-#app{width:100%;min-height:700px;display:flex;flex-direction:column;gap:0}
-
-/* NAV SLIDES */
-.slide-nav{display:flex;align-items:center;justify-content:center;gap:8px;padding:14px 0 10px}
-.dot{width:8px;height:8px;border-radius:50%;background:var(--mint);opacity:.4;cursor:pointer;transition:all .25s;border:none}
-.dot.active{opacity:1;background:var(--lg);width:24px;border-radius:4px}
-
-/* SLIDES CONTAINER */
-.slides{width:100%;overflow:hidden;position:relative}
-.track{display:flex;transition:transform .45s cubic-bezier(.4,0,.2,1)}
-.slide{min-width:100%;padding:0 12px 16px}
-
-/* ── SLIDE 1: HERO ── */
-.hero{background:linear-gradient(145deg,var(--dg) 0%,var(--mg) 100%);border-radius:16px;padding:28px 32px 24px;position:relative;overflow:hidden}
-.hero::before{content:'';position:absolute;right:-40px;top:-60px;width:220px;height:220px;border-radius:50%;background:rgba(82,183,136,.12)}
-.hero::after{content:'';position:absolute;right:30px;top:-20px;width:130px;height:130px;border-radius:50%;background:rgba(82,183,136,.08)}
-.hero-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:20px;padding:4px 12px;font-size:11px;font-weight:500;color:#95D5B2;margin-bottom:16px;letter-spacing:.5px}
-.hero h1{font-family:'Space Grotesk',sans-serif;font-size:42px;font-weight:700;color:#fff;line-height:1;margin-bottom:6px}
-.hero-sub{font-size:14px;color:#95D5B2;margin-bottom:22px;font-weight:400}
-.hero-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.hstat{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:10px 12px;text-align:center}
-.hstat-val{font-family:'Space Grotesk',sans-serif;font-size:20px;font-weight:700;color:var(--amb)}
-.hstat-lbl{font-size:10px;color:#95D5B2;margin-top:2px;text-transform:uppercase;letter-spacing:.5px}
-
-/* ── SLIDE 2: 3D MODEL ── */
-.model-slide{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
-.canvas-wrap{border-radius:14px;overflow:hidden;background:var(--dg);position:relative;cursor:grab}
-.canvas-wrap:active{cursor:grabbing}
-#three-canvas{display:block;width:100%;height:280px}
-.model-ctrl{display:flex;gap:6px;position:absolute;bottom:10px;left:50%;transform:translateX(-50%)}
-.mc-btn{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);border-radius:6px;padding:4px 10px;font-size:11px;color:#fff;cursor:pointer;transition:background .2s;font-family:'DM Sans',sans-serif}
-.mc-btn:hover{background:rgba(255,255,255,.28)}
-.mc-btn.active{background:rgba(82,183,136,.5);border-color:#52B788}
-.feature-list{display:flex;flex-direction:column;gap:8px}
-.feat{background:var(--cr);border-radius:10px;padding:12px 14px;border-left:3px solid var(--lg);cursor:pointer;transition:all .2s}
-.feat:hover,.feat.active{background:#D8F3DC;border-left-color:var(--dg)}
-.feat-title{font-weight:500;font-size:13px;color:var(--dg);margin-bottom:3px;display:flex;align-items:center;gap:6px}
-.feat-title i{font-size:15px}
-.feat-desc{font-size:11.5px;color:var(--gry);line-height:1.45}
-
-/* ── SLIDE 3: MAPA ── */
-.map-wrap{border-radius:14px;overflow:hidden;position:relative;background:#e8f0e4}
-#map-canvas{display:block;width:100%;height:300px}
-.map-legend{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
-.ml-item{display:flex;align-items:center;gap:8px;background:var(--cr);border-radius:8px;padding:8px 10px;font-size:12px;font-weight:500;color:var(--dg)}
-.ml-dot{width:12px;height:12px;border-radius:50%;flex-shrink:0}
-
-/* ── SLIDE 4: PUNTOS ── */
-.points-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
-.pcard{border-radius:12px;padding:14px 16px;position:relative;overflow:hidden}
-.pcard-num{font-family:'Space Grotesk',sans-serif;font-size:26px;font-weight:700;line-height:1}
-.pcard-lbl{font-size:11px;margin-top:2px;font-weight:500;opacity:.75;text-transform:uppercase;letter-spacing:.5px}
-.pcard-icon{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:32px;opacity:.25}
-.flow-steps{display:flex;gap:0;align-items:stretch}
-.fstep{flex:1;background:var(--cr);padding:10px;text-align:center;position:relative}
-.fstep:not(:last-child)::after{content:'›';position:absolute;right:-8px;top:50%;transform:translateY(-50%);font-size:18px;color:var(--lg);z-index:1;font-weight:700}
-.fstep:first-child{border-radius:10px 0 0 10px}
-.fstep:last-child{border-radius:0 10px 10px 0}
-.fstep-ico{font-size:20px;margin-bottom:4px}
-.fstep-lbl{font-size:10.5px;font-weight:500;color:var(--dg)}
-.fstep-sub{font-size:9.5px;color:var(--gry);margin-top:2px}
-
-/* ── SLIDE 5: MODELO DE NEGOCIO ── */
-.biz-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.biz-card{border-radius:12px;padding:14px;border:1px solid rgba(0,0,0,.07)}
-.biz-tag{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;opacity:.7}
-.biz-price{font-family:'Space Grotesk',sans-serif;font-size:18px;font-weight:700;color:var(--dg)}
-.biz-desc{font-size:11px;color:var(--gry);margin-top:4px;line-height:1.4}
-.roi-bar{background:var(--cr);border-radius:12px;padding:14px;margin-top:10px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
-.roi-val{font-family:'Space Grotesk',sans-serif;font-size:18px;font-weight:700;color:var(--dg)}
-.roi-lbl{font-size:10px;color:var(--gry);margin-top:2px;text-transform:uppercase;letter-spacing:.4px}
-
-/* NEXT/PREV BUTTONS */
-.nav-btns{display:flex;justify-content:space-between;padding:0 12px;margin-bottom:8px}
-.nbtn{background:var(--cr);border:1px solid rgba(0,0,0,.1);border-radius:8px;padding:6px 16px;font-size:12px;font-weight:500;color:var(--dg);cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .2s}
-.nbtn:hover{background:#C7EDCF}
-.nbtn:disabled{opacity:.35;cursor:default}
-.slide-title{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:600;color:var(--mg);text-align:center;letter-spacing:.3px}
-
-/* BACK BUTTON */
-.back-bar{display:flex;align-items:center;padding:8px 12px 0;gap:8px}
-.back-btn{display:inline-flex;align-items:center;gap:5px;background:var(--cr);border:1px solid rgba(0,0,0,.1);border-radius:8px;padding:5px 14px;font-size:12px;font-weight:500;color:var(--dg);cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .2s;text-decoration:none;white-space:nowrap;flex-shrink:0}
-.back-btn:hover{background:#C7EDCF;color:var(--dg)}
-.back-btn svg{width:14px;height:14px;stroke:currentColor;stroke-width:2;fill:none}
-.back-sep{flex:1;height:1px;background:rgba(0,0,0,.06)}
-
-/* ═══════════════════════════════════════════════════════
-   FULL RESPONSIVE CSS — ALL DEVICES
-   ═══════════════════════════════════════════════════════ */
-
-/* ── Safe-area insets for iPhones with notch / Dynamic Island ── */
-@supports (padding: env(safe-area-inset-top)) {
-  .slide-nav { padding-top: calc(14px + env(safe-area-inset-top)); }
-  .nav-btns {
-    padding-left: calc(12px + env(safe-area-inset-left));
-    padding-right: calc(12px + env(safe-area-inset-right));
-    padding-bottom: calc(8px + env(safe-area-inset-bottom));
-  }
-  .slide { padding-left: calc(12px + env(safe-area-inset-left)); padding-right: calc(12px + env(safe-area-inset-right)); }
-}
-
-/* ── Reduce motion for accessibility ── */
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
-  .track { transition: none !important; }
-}
-
-/* ── Touch devices: larger tap targets ── */
-@media (hover: none) and (pointer: coarse) {
-  .dot { min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; background-clip: content-box; padding: 16px; }
-  .dot.active { padding: 16px 10px; }
-  .nbtn { min-height: 44px; min-width: 44px; padding: 8px 18px; font-size: 13px; }
-  .mc-btn { min-height: 40px; padding: 6px 14px; font-size: 12px; }
-  .feat { padding: 14px 16px; min-height: 48px; }
-  .ml-item { min-height: 40px; padding: 10px 12px; }
-}
-
-/* ═══════════════════════════════════════
-   LARGE DESKTOP  (> 1400px)
-   ═══════════════════════════════════════ */
-@media (min-width: 1401px) {
-  #app { max-width: 1200px; margin: 0 auto; }
-  .hero { padding: 36px 42px 32px; border-radius: 20px; }
-  .hero h1 { font-size: 52px; }
-  .hero-sub { font-size: 16px; }
-  .hero-badge { font-size: 13px; padding: 5px 16px; }
-  .hstat-val { font-size: 24px; }
-  .hstat-lbl { font-size: 11px; }
-  .model-slide { gap: 20px; }
-  #three-canvas { height: 340px; }
-  .feat-title { font-size: 15px; }
-  .feat-desc { font-size: 13px; }
-  .pcard-num { font-size: 30px; }
-  .pcard-lbl { font-size: 12px; }
-  .biz-price { font-size: 22px; }
-  .biz-desc { font-size: 12px; }
-  .roi-val { font-size: 22px; }
-  .roi-lbl { font-size: 11px; }
-  .nbtn { font-size: 14px; padding: 8px 22px; }
-  .slide-title { font-size: 15px; }
-  .slide-nav { padding: 18px 0 14px; }
-}
-
-/* ═══════════════════════════════════════
-   SMALL LAPTOP  (1024–1200px)
-   ═══════════════════════════════════════ */
-@media (max-width: 1200px) {
-  .hero { padding: 24px 26px 20px; }
-  .hero h1 { font-size: 38px; }
-  .hero-sub { font-size: 13px; }
-  .hstat-val { font-size: 18px; }
-  .model-slide { gap: 12px; }
-  #three-canvas { height: 260px; }
-  .feat-title { font-size: 12.5px; }
-  .feat-desc { font-size: 11px; }
-  .biz-price { font-size: 16px; }
-}
-
-/* ═══════════════════════════════════════
-   TABLET LANDSCAPE  (768–1024px)
-   ═══════════════════════════════════════ */
-@media (max-width: 1024px) {
-  .hero { padding: 22px 22px 18px; border-radius: 14px; }
-  .hero h1 { font-size: 34px; }
-  .hero-sub { font-size: 12px; margin-bottom: 16px; }
-  .hero-badge { font-size: 10px; padding: 3px 10px; }
-  .hero-stats { gap: 8px; }
-  .hstat { padding: 8px 10px; }
-  .hstat-val { font-size: 17px; }
-  .hstat-lbl { font-size: 9px; }
-  .model-slide { grid-template-columns: 1fr 1fr; gap: 10px; }
-  #three-canvas { height: 240px; }
-  .mc-btn { font-size: 10px; padding: 3px 8px; }
-  .feat { padding: 10px 12px; }
-  .feat-title { font-size: 12px; }
-  .feat-desc { font-size: 10.5px; }
-  #map-canvas { height: 260px; }
-  .map-legend { gap: 6px; }
-  .ml-item { font-size: 11px; padding: 6px 8px; }
-  .points-grid { gap: 8px; }
-  .pcard { padding: 12px 14px; }
-  .pcard-num { font-size: 22px; }
-  .pcard-icon { font-size: 28px; }
-  .biz-grid { gap: 8px; }
-  .biz-card { padding: 12px; }
-  .biz-price { font-size: 16px; }
-  .roi-bar { padding: 12px; gap: 6px; }
-  .roi-val { font-size: 16px; }
-  .fstep-lbl { font-size: 10px; }
-  .fstep-sub { font-size: 9px; }
-  .fstep-ico { font-size: 18px; }
-}
-
-/* ═══════════════════════════════════════
-   TABLET PORTRAIT  (600–768px)
-   ═══════════════════════════════════════ */
-@media (max-width: 768px) {
-  .slide { padding: 0 10px 14px; }
-  .hero { padding: 20px 18px 16px; border-radius: 12px; }
-  .hero h1 { font-size: 30px; }
-  .hero-sub { font-size: 12px; margin-bottom: 14px; }
-  .hero-badge { font-size: 9px; }
-  .hero-stats { grid-template-columns: repeat(3, 1fr); gap: 6px; }
-  .hstat { padding: 8px 6px; border-radius: 8px; }
-  .hstat-val { font-size: 16px; }
-
-  /* Model slide: stack vertically on tablet portrait */
-  .model-slide { grid-template-columns: 1fr; gap: 14px; }
-  #three-canvas { height: 280px; }
-  .feature-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .feat { padding: 10px 12px; }
-
-  #map-canvas { height: 250px; }
-  .map-legend { grid-template-columns: 1fr 1fr; gap: 6px; }
-  .ml-item { font-size: 11px; }
-
-  .points-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
-  .pcard { padding: 12px 14px; border-radius: 10px; }
-  .pcard-num { font-size: 22px; }
-
-  .biz-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
-  .biz-card { padding: 12px; border-radius: 10px; }
-  .biz-price { font-size: 16px; }
-  .roi-bar { grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 12px; }
-  .roi-val { font-size: 16px; }
-
-  .flow-steps { gap: 0; }
-  .fstep { padding: 8px 6px; }
-  .fstep-ico { font-size: 16px; }
-  .fstep-lbl { font-size: 9.5px; }
-  .fstep-sub { font-size: 8.5px; }
-
-  .nav-btns { padding: 0 10px; margin-bottom: 6px; }
-  .nbtn { padding: 6px 14px; font-size: 11px; }
-  .slide-title { font-size: 12px; }
-  .slide-nav { padding: 10px 0 8px; gap: 6px; }
-}
-
-/* ═══════════════════════════════════════
-   LARGE PHONE  (480–600px)
-   ═══════════════════════════════════════ */
-@media (max-width: 600px) {
-  #app { min-height: auto; }
-  .slide { padding: 0 8px 12px; }
-  .slide-nav { padding: 10px 0 7px; gap: 5px; }
-  .dot { width: 7px; height: 7px; }
-  .dot.active { width: 20px; }
-
-  .hero { padding: 18px 14px 14px; border-radius: 10px; }
-  .hero::before { width: 160px; height: 160px; right: -30px; top: -40px; }
-  .hero::after { width: 90px; height: 90px; right: 15px; top: -10px; }
-  .hero-badge { font-size: 8.5px; padding: 3px 8px; margin-bottom: 12px; }
-  .hero h1 { font-size: 28px; margin-bottom: 4px; }
-  .hero-sub { font-size: 11px; margin-bottom: 14px; }
-  .hero-stats { grid-template-columns: repeat(3, 1fr); gap: 6px; }
-  .hstat { padding: 8px 6px; border-radius: 8px; }
-  .hstat-val { font-size: 15px; }
-  .hstat-lbl { font-size: 8.5px; }
-
-  /* Model slide: single column */
-  .model-slide { grid-template-columns: 1fr; gap: 12px; }
-  #three-canvas { height: 240px; }
-  .mc-btn { font-size: 10px; padding: 4px 10px; }
-  .feature-list { display: flex; flex-direction: column; gap: 6px; }
-  .feat { padding: 10px 12px; }
-  .feat-title { font-size: 12px; gap: 5px; }
-  .feat-title i { font-size: 13px; }
-  .feat-desc { font-size: 10.5px; }
-
-  #map-canvas { height: 220px; }
-  .map-legend { grid-template-columns: 1fr 1fr; gap: 6px; }
-  .ml-item { font-size: 10.5px; padding: 6px 8px; gap: 6px; }
-  .ml-dot { width: 10px; height: 10px; }
-
-  .points-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
-  .pcard { padding: 12px; border-radius: 10px; }
-  .pcard-num { font-size: 20px; }
-  .pcard-lbl { font-size: 10px; }
-  .pcard-icon { font-size: 26px; right: 10px; }
-
-  .biz-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
-  .biz-card { padding: 10px 12px; border-radius: 10px; }
-  .biz-tag { font-size: 9px; margin-bottom: 4px; }
-  .biz-price { font-size: 15px; }
-  .biz-desc { font-size: 10px; }
-  .roi-bar { gap: 6px; padding: 10px; border-radius: 10px; }
-  .roi-val { font-size: 15px; }
-  .roi-lbl { font-size: 9px; }
-
-  .flow-steps { flex-wrap: nowrap; }
-  .fstep { padding: 8px 4px; }
-  .fstep-ico { font-size: 16px; margin-bottom: 3px; }
-  .fstep-lbl { font-size: 9px; }
-  .fstep-sub { font-size: 8px; }
-  .fstep:not(:last-child)::after { font-size: 14px; right: -6px; }
-
-  .nav-btns { padding: 0 8px; margin-bottom: 6px; }
-  .nbtn { padding: 5px 12px; font-size: 11px; border-radius: 6px; }
-  .slide-title { font-size: 11px; }
-}
-
-/* ═══════════════════════════════════════
-   STANDARD PHONE / iPHONE  (375–480px)
-   ═══════════════════════════════════════ */
-@media (max-width: 480px) {
-  .slide { padding: 0 6px 10px; }
-  .slide-nav { padding: 8px 0 6px; gap: 4px; }
-
-  .hero { padding: 14px 12px 12px; border-radius: 10px; }
-  .hero-badge { font-size: 7.5px; padding: 2px 7px; margin-bottom: 10px; letter-spacing: .3px; }
-  .hero h1 { font-size: 24px; }
-  .hero-sub { font-size: 10px; margin-bottom: 12px; }
-  .hero-stats { gap: 5px; }
-  .hstat { padding: 6px 4px; }
-  .hstat-val { font-size: 14px; }
-  .hstat-lbl { font-size: 7.5px; letter-spacing: .3px; }
-
-  #three-canvas { height: 210px; }
-  .model-ctrl { gap: 4px; bottom: 8px; }
-  .mc-btn { font-size: 9px; padding: 3px 8px; border-radius: 4px; }
-  .feat-title { font-size: 11.5px; }
-  .feat-desc { font-size: 10px; line-height: 1.4; }
-
-  #map-canvas { height: 200px; }
-  .map-legend { grid-template-columns: 1fr; gap: 5px; }
-  .ml-item { font-size: 10px; padding: 6px 8px; border-radius: 6px; }
-
-  .points-grid { grid-template-columns: 1fr 1fr; gap: 6px; }
-  .pcard { padding: 10px; border-radius: 8px; }
-  .pcard-num { font-size: 18px; }
-  .pcard-lbl { font-size: 9px; }
-  .pcard-icon { font-size: 22px; right: 8px; opacity: .2; }
-
-  .flow-steps { flex-wrap: wrap; gap: 4px; }
-  .fstep { flex: 1 1 calc(50% - 4px); min-width: calc(50% - 4px); border-radius: 8px !important; padding: 8px 6px; }
-  .fstep:not(:last-child)::after { display: none; }
-  .fstep-ico { font-size: 18px; }
-  .fstep-lbl { font-size: 9.5px; }
-  .fstep-sub { font-size: 8px; }
-
-  .biz-grid { grid-template-columns: 1fr; gap: 6px; }
-  .biz-card { padding: 10px 12px; border-radius: 8px; }
-  .biz-tag { font-size: 8.5px; }
-  .biz-price { font-size: 16px; }
-  .biz-desc { font-size: 10px; }
-  .roi-bar { grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 10px 8px; }
-  .roi-val { font-size: 14px; }
-  .roi-lbl { font-size: 8px; }
-
-  .nav-btns { padding: 0 6px; margin-bottom: 5px; gap: 6px; }
-  .nbtn { padding: 5px 10px; font-size: 10px; }
-  .slide-title { font-size: 10px; }
-}
-
-/* ═══════════════════════════════════════
-   TINY / SMALL PHONE  (< 375px)
-   iPhone SE 1st gen, Galaxy Fold folded
-   ═══════════════════════════════════════ */
-@media (max-width: 374px) {
-  .slide { padding: 0 5px 8px; }
-  .slide-nav { padding: 6px 0 5px; gap: 3px; }
-  .dot { width: 6px; height: 6px; }
-  .dot.active { width: 16px; border-radius: 3px; }
-
-  .hero { padding: 12px 10px 10px; border-radius: 8px; }
-  .hero::before, .hero::after { display: none; }
-  .hero-badge { font-size: 7px; padding: 2px 6px; }
-  .hero h1 { font-size: 20px; }
-  .hero-sub { font-size: 9px; margin-bottom: 10px; }
-  .hero-stats { grid-template-columns: 1fr 1fr 1fr; gap: 4px; }
-  .hstat { padding: 5px 3px; border-radius: 6px; }
-  .hstat-val { font-size: 13px; }
-  .hstat-lbl { font-size: 7px; }
-
-  #three-canvas { height: 180px; }
-  .model-ctrl { gap: 3px; bottom: 6px; }
-  .mc-btn { font-size: 8px; padding: 3px 6px; }
-  .feat { padding: 8px 10px; }
-  .feat-title { font-size: 11px; }
-  .feat-desc { font-size: 9.5px; }
-
-  #map-canvas { height: 170px; }
-  .ml-item { font-size: 9px; }
-
-  .points-grid { grid-template-columns: 1fr 1fr; gap: 5px; }
-  .pcard { padding: 8px; }
-  .pcard-num { font-size: 16px; }
-  .pcard-lbl { font-size: 8px; }
-  .pcard-icon { font-size: 18px; }
-
-  .flow-steps { flex-wrap: wrap; gap: 3px; }
-  .fstep { flex: 1 1 calc(50% - 3px); padding: 6px 4px; }
-  .fstep-ico { font-size: 16px; }
-  .fstep-lbl { font-size: 8.5px; }
-  .fstep-sub { font-size: 7.5px; }
-
-  .biz-grid { grid-template-columns: 1fr; gap: 5px; }
-  .biz-card { padding: 8px 10px; }
-  .biz-tag { font-size: 8px; }
-  .biz-price { font-size: 14px; }
-  .biz-desc { font-size: 9px; }
-  .roi-bar { padding: 8px 6px; gap: 4px; }
-  .roi-val { font-size: 13px; }
-  .roi-lbl { font-size: 7.5px; }
-
-  .nav-btns { padding: 0 5px; margin-bottom: 4px; }
-  .nbtn { padding: 4px 8px; font-size: 9px; border-radius: 5px; }
-  .slide-title { font-size: 9px; }
-}
-
-/* ═══════════════════════════════════════
-   LANDSCAPE PHONE  (short height + narrow)
-   ═══════════════════════════════════════ */
-@media (max-height: 500px) and (orientation: landscape) {
-  #app { min-height: auto; }
-  .slide-nav { padding: 4px 0 3px; gap: 3px; }
-  .dot { width: 6px; height: 6px; }
-  .dot.active { width: 18px; }
-  .slide { padding: 0 8px 6px; }
-
-  .hero { padding: 12px 16px 10px; }
-  .hero h1 { font-size: 24px; }
-  .hero-sub { font-size: 10px; margin-bottom: 8px; }
-  .hero-badge { font-size: 8px; margin-bottom: 8px; }
-  .hero-stats { gap: 6px; }
-  .hstat { padding: 6px 8px; }
-  .hstat-val { font-size: 14px; }
-  .hstat-lbl { font-size: 8px; }
-
-  .model-slide { grid-template-columns: 1fr 1fr; gap: 8px; }
-  #three-canvas { height: 180px; }
-  .feat { padding: 6px 8px; }
-  .feat-title { font-size: 10.5px; }
-  .feat-desc { font-size: 9px; }
-
-  #map-canvas { height: 180px; }
-  .map-legend { grid-template-columns: 1fr 1fr 1fr 1fr; gap: 4px; }
-  .ml-item { font-size: 9px; padding: 4px 6px; }
-
-  .points-grid { grid-template-columns: repeat(4, 1fr); gap: 6px; }
-  .pcard { padding: 8px 10px; }
-  .pcard-num { font-size: 16px; }
-  .pcard-lbl { font-size: 8px; }
-  .pcard-icon { font-size: 20px; }
-
-  .flow-steps { gap: 0; }
-  .fstep { padding: 6px 4px; }
-  .fstep-ico { font-size: 14px; }
-  .fstep-lbl { font-size: 8px; }
-  .fstep-sub { font-size: 7px; }
-
-  .biz-grid { grid-template-columns: repeat(4, 1fr); gap: 6px; }
-  .biz-card { padding: 8px; }
-  .biz-tag { font-size: 8px; }
-  .biz-price { font-size: 14px; }
-  .biz-desc { font-size: 9px; }
-  .roi-bar { gap: 4px; padding: 8px; }
-  .roi-val { font-size: 14px; }
-  .roi-lbl { font-size: 8px; }
-
-  .nav-btns { padding: 0 8px; margin-bottom: 3px; }
-  .nbtn { padding: 4px 10px; font-size: 10px; }
-  .slide-title { font-size: 10px; }
-}
-
-/* ═══════════════════════════════════════
-   LANDSCAPE TABLET  (500–800px height)
-   ═══════════════════════════════════════ */
-@media (min-height: 501px) and (max-height: 800px) and (orientation: landscape) {
-  .hero { padding: 18px 20px 16px; }
-  .hero h1 { font-size: 32px; }
-  #three-canvas { height: 220px; }
-  #map-canvas { height: 220px; }
-  .model-slide { grid-template-columns: 1fr 1fr; }
-  .feature-list { max-height: 280px; overflow-y: auto; }
-}
-
-/* ═══════════════════════════════════════
-   VERY TALL PHONES  (height > 800px, width < 480px)
-   iPhone Pro Max, Samsung Ultra, etc.
-   ═══════════════════════════════════════ */
-@media (min-height: 800px) and (max-width: 480px) {
-  #three-canvas { height: 260px; }
-  #map-canvas { height: 250px; }
-  .feat { padding: 12px 14px; }
-  .feat-desc { font-size: 11px; line-height: 1.5; }
-  .pcard { padding: 14px; }
-  .pcard-num { font-size: 22px; }
-  .biz-card { padding: 12px 14px; }
-  .hero h1 { font-size: 28px; }
-  .hero-sub { font-size: 12px; }
-  .nav-btns { padding-bottom: calc(6px + env(safe-area-inset-bottom, 0px)); }
-}
-
-/* ═══════════════════════════════════════
-   HIGH DPI / RETINA  (> 2x pixel ratio)
-   Sharper borders and thinner lines
-   ═══════════════════════════════════════ */
-@media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
-  .feat { border-left-width: 2px; }
-  .biz-card { border-width: 0.5px; }
-  .hstat { border-width: 0.5px; }
-  .hero-badge { border-width: 0.5px; }
-  .nbtn { border-width: 0.5px; }
-  .mc-btn { border-width: 0.5px; }
-}
-
-/* ═══════════════════════════════════════
-   PRINT STYLES
-   ═══════════════════════════════════════ */
-@media print {
-  .slide-nav, .nav-btns, .model-ctrl { display: none !important; }
-  .track { transform: none !important; flex-direction: column; }
-  .slide { min-width: 100%; page-break-inside: avoid; }
-  #three-canvas, #map-canvas { max-height: 200px; }
-  .hero { background: #1A4731 !important; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
-  .pcard { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
-}
-</style>
-
-<h2 class="sr-only">EcoLoop — presentación interactiva del proyecto: bote inteligente 3D, mapeo de rutas y sistema de puntos por reciclaje</h2>
-
-<div id="app">
-  <div class="back-bar">
-    <a class="back-btn" href="../index.html" title="Volver al inicio">
-      <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"></polyline></svg>
-      Volver al inicio
-    </a>
-    <div class="back-sep"></div>
-  </div>
-  <div class="slide-nav" id="dots"></div>
-
-  <div class="slides">
-    <div class="track" id="track">
-
-      <!-- SLIDE 1: HERO -->
-      <div class="slide">
-        <div class="hero">
-          <div class="hero-badge">InnovaTecNM 2026 &nbsp;·&nbsp; Sostenibilidad Ambiental</div>
-          <h1>EcoLoop</h1>
-          <div class="hero-sub">Bote inteligente · Rutas óptimas · Puntos por reciclaje</div>
-          <div class="hero-stats">
-            <div class="hstat"><div class="hstat-val">44M</div><div class="hstat-lbl">ton/año México</div></div>
-            <div class="hstat"><div class="hstat-val">78%</div><div class="hstat-lbl">es aprovechable</div></div>
-            <div class="hstat"><div class="hstat-val">31.6%</div><div class="hstat-lbl">potencial reciclable</div></div>
-          </div>
-          <div style="font-size:10px;opacity:.7;margin-top:6px">Fuente: SEMARNAT, DBGIR 2020 [1] · ver diapositiva «Fuentes»</div>
-        </div>
-        <div style="margin-top:12px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
-          <div style="background:var(--cr);border-radius:10px;padding:12px;border-left:3px solid var(--lg);text-align:center">
-            <div style="font-size:22px;margin-bottom:4px">🗑️</div>
-            <div style="font-size:12px;font-weight:500;color:var(--dg)">Bote IoT</div>
-            <div style="font-size:10px;color:var(--gry);margin-top:2px">Separa y detecta residuos</div>
-          </div>
-          <div style="background:var(--cr);border-radius:10px;padding:12px;border-left:3px solid var(--amb);text-align:center">
-            <div style="font-size:22px;margin-bottom:4px">🗺️</div>
-            <div style="font-size:12px;font-weight:500;color:var(--dg)">Rutas Óptimas</div>
-            <div style="font-size:10px;color:var(--gry);margin-top:2px">Dashboard municipal en vivo</div>
-          </div>
-          <div style="background:var(--cr);border-radius:10px;padding:12px;border-left:3px solid var(--acc);text-align:center">
-            <div style="font-size:22px;margin-bottom:4px">🌟</div>
-            <div style="font-size:12px;font-weight:500;color:var(--dg)">Puntos</div>
-            <div style="font-size:10px;color:var(--gry);margin-top:2px">Recompensas canjeables</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- SLIDE 2: MODELO 3D -->
-      <div class="slide">
-        <div class="model-slide">
-          <div>
-            <div style="font-family:'Space Grotesk',sans-serif;font-size:15px;font-weight:600;color:var(--dg);margin-bottom:10px">Bote EcoSensor — Modelo 3D</div>
-            <div class="canvas-wrap">
-              <canvas id="three-canvas"></canvas>
-              <div class="model-ctrl">
-                <button class="mc-btn active" id="btn-all" onclick="setView('all')">Completo</button>
-                <button class="mc-btn" id="btn-sensor" onclick="setView('sensor')">Sensor</button>
-                <button class="mc-btn" id="btn-compartments" onclick="setView('comp')">Compartimentos</button>
-              </div>
-            </div>
-            <div style="font-size:10px;color:var(--gry);text-align:center;margin-top:6px">Arrastra para rotar · Doble clic para zoom</div>
-          </div>
-          <div>
-            <div style="font-family:'Space Grotesk',sans-serif;font-size:15px;font-weight:600;color:var(--dg);margin-bottom:10px">Componentes clave</div>
-            <div class="feature-list" id="feat-list">
-              <div class="feat active" onclick="highlightFeat(0)" data-feat="0">
-                <div class="feat-title">🔊 Sensor ultrasónico HC-SR04</div>
-                <div class="feat-desc">Detecta nivel de llenado. Alerta al dashboard cuando supera el 80% de capacidad.</div>
-              </div>
-              <div class="feat" onclick="highlightFeat(1)" data-feat="1">
-                <div class="feat-title">📡 Módulo LoRa 433 MHz</div>
-                <div class="feat-desc">Transmite datos al servidor en tiempo real sin necesidad de WiFi municipal. Hasta 2 km de alcance.</div>
-              </div>
-              <div class="feat" onclick="highlightFeat(2)" data-feat="2">
-                <div class="feat-title">📲 Lector NFC / QR PN532</div>
-                <div class="feat-desc">El ciudadano toca con su tarjeta o escanea el QR al depositar. Registra puntos al instante.</div>
-              </div>
-              <div class="feat" onclick="highlightFeat(3)" data-feat="3">
-                <div class="feat-title">♻️ Compartimentos separadores</div>
-                <div class="feat-desc">3 ranuras: orgánico, inorgánico reciclable, no reciclable. Guían la separación correcta.</div>
-              </div>
-              <div class="feat" onclick="highlightFeat(4)" data-feat="4">
-                <div class="feat-title">🔋 Batería LiPo 2,500 mAh</div>
-                <div class="feat-desc">Autonomía de 25–30 días por carga. LED de estado visible. Alerta automática al llegar al 20%.</div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- SLIDE 3: MAPA DE RUTAS -->
-      <div class="slide">
-        <div style="font-family:'Space Grotesk',sans-serif;font-size:15px;font-weight:600;color:var(--dg);margin-bottom:10px">Mapeo de Ruta Óptima — Dashboard Municipal</div>
-        <div class="map-wrap">
-          <canvas id="map-canvas"></canvas>
-        </div>
-        <div class="map-legend">
-          <div class="ml-item"><div class="ml-dot" style="background:#E74C3C"></div>Contenedor lleno (&gt;80%)</div>
-          <div class="ml-item"><div class="ml-dot" style="background:#F39C12"></div>Contenedor medio (40–80%)</div>
-          <div class="ml-item"><div class="ml-dot" style="background:#2ECC71"></div>Contenedor vacío (&lt;40%)</div>
-          <div class="ml-item"><div class="ml-dot" style="background:var(--lg);border-radius:2px;width:18px;height:6px"></div>Ruta optimizada</div>
-        </div>
-        <div style="margin-top:10px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
-          <div style="background:var(--cr);border-radius:10px;padding:10px;text-align:center">
-            <div style="font-family:'Space Grotesk',sans-serif;font-size:20px;font-weight:700;color:var(--dg)">10–30%</div>
-            <div style="font-size:10px;color:var(--gry);margin-top:2px">Menos combustible (estudios [2]–[4])</div>
-          </div>
-          <div style="background:var(--cr);border-radius:10px;padding:10px;text-align:center">
-            <div style="font-family:'Space Grotesk',sans-serif;font-size:20px;font-weight:700;color:var(--dg)">−29%</div>
-            <div style="font-size:10px;color:var(--gry);margin-top:2px">Emisiones en piloto IoT [2]</div>
-          </div>
-          <div style="background:var(--cr);border-radius:10px;padding:10px;text-align:center">
-            <div style="font-family:'Space Grotesk',sans-serif;font-size:20px;font-weight:700;color:var(--dg)">En vivo</div>
-            <div style="font-size:10px;color:var(--gry);margin-top:2px">Estado de contenedores</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- SLIDE 4: SISTEMA DE PUNTOS -->
-      <div class="slide">
-        <div style="font-family:'Space Grotesk',sans-serif;font-size:15px;font-weight:600;color:var(--dg);margin-bottom:10px">Sistema de Puntos por Reciclaje</div>
-        <div class="points-grid">
-          <div class="pcard" style="background:var(--dg);color:#fff">
-            <div class="pcard-icon">🗑️</div>
-            <div class="pcard-num">5 pts</div>
-            <div class="pcard-lbl">Residuo general</div>
-          </div>
-          <div class="pcard" style="background:var(--mg);color:#fff">
-            <div class="pcard-icon">♻️</div>
-            <div class="pcard-num">15 pts</div>
-            <div class="pcard-lbl">Reciclable clasificado</div>
-          </div>
-          <div class="pcard" style="background:var(--acc);color:#fff">
-            <div class="pcard-icon">🔥</div>
-            <div class="pcard-num">+50 pts</div>
-            <div class="pcard-lbl">Racha 7 días</div>
-          </div>
-          <div class="pcard" style="background:var(--amb);color:#fff">
-            <div class="pcard-icon">🏆</div>
-            <div class="pcard-num">+200 pts</div>
-            <div class="pcard-lbl">10 kg reciclados</div>
-          </div>
-        </div>
-        <div style="font-size:12px;font-weight:500;color:var(--gry);margin:6px 0 8px">Flujo de canje</div>
-        <div class="flow-steps">
-          <div class="fstep">
-            <div class="fstep-ico">📲</div>
-            <div class="fstep-lbl">Escanea QR</div>
-            <div class="fstep-sub">Al depositar</div>
-          </div>
-          <div class="fstep">
-            <div class="fstep-ico">✅</div>
-            <div class="fstep-lbl">Tapa + nivel validan</div>
-            <div class="fstep-sub">Antifraude</div>
-          </div>
-          <div class="fstep">
-            <div class="fstep-ico">⭐</div>
-            <div class="fstep-lbl">Puntos acumulados</div>
-            <div class="fstep-sub">App en tiempo real</div>
-          </div>
-          <div class="fstep">
-            <div class="fstep-ico">🎁</div>
-            <div class="fstep-lbl">Canjea beneficios</div>
-            <div class="fstep-sub">Descuentos locales</div>
-          </div>
-        </div>
-        <div style="margin-top:10px;background:#FFF3E0;border-radius:10px;padding:10px 14px;display:flex;align-items:center;gap:10px;font-size:12px;color:#7C4A00">
-          <span style="font-size:18px">💡</span>
-          <span>500 pts = 10% descuento en tienda local &nbsp;|&nbsp; 800 pts = 50 MB de datos &nbsp;|&nbsp; 2,000 pts = descuento en pago de agua</span>
-        </div>
-        <div style="margin-top:8px;background:var(--cr);border-radius:10px;padding:10px 14px;font-size:11px;color:var(--txt);line-height:1.45;border-left:3px solid var(--acc)">
-          <b>🛡️ Antifraude:</b> un depósito solo suma puntos si, tras escanear el QR/NFC, el sensor de tapa detecta apertura <b>y</b> el sensor ultrasónico registra que el nivel subió. Máximo 10 depósitos con puntos por usuario al día. Como el sensor no distingue el tipo de residuo, el bono de «reciclable clasificado» se valida por muestreo del personal de recolección y una mala separación reiterada resta puntos.
-        </div>
-      </div>
-
-      <!-- SLIDE 5: MODELO DE NEGOCIO -->
-      <div class="slide">
-        <div style="font-family:'Space Grotesk',sans-serif;font-size:15px;font-weight:600;color:var(--dg);margin-bottom:10px">Modelo de Negocio — 4 Fuentes de Ingreso</div>
-        <div class="biz-grid">
-          <div class="biz-card" style="background:#E8F5EE">
-            <div class="biz-tag" style="color:var(--mg)">Licencia SaaS</div>
-            <div class="biz-price">$1,500 MXN/mes</div>
-            <div class="biz-desc">Dashboard municipal. Ingreso recurrente desde el mes 1. Margen ~85%.</div>
-          </div>
-          <div class="biz-card" style="background:#FFF0E8">
-            <div class="biz-tag" style="color:var(--acc)">Hardware</div>
-            <div class="biz-price">$2,500 MXN/u</div>
-            <div class="biz-desc">Sensor EcoSensor. Costo $1,400 MXN. Margen 44%.</div>
-          </div>
-          <div class="biz-card" style="background:#FDF5E0">
-            <div class="biz-tag" style="color:#B8860B">Comisiones canje</div>
-            <div class="biz-price">15% por canje</div>
-            <div class="biz-desc">Por cada canje de un ciudadano en patrocinador local.</div>
-          </div>
-          <div class="biz-card" style="background:#E8EEF5">
-            <div class="biz-tag" style="color:#1A4A7A">Datos & reportes</div>
-            <div class="biz-price">$2K–5K MXN</div>
-            <div class="biz-desc">Métricas anonimizadas para gobierno estatal y empresas de logística.</div>
-          </div>
-        </div>
-        <div class="roi-bar">
-          <div>
-            <div class="roi-val">$83,600</div>
-            <div class="roi-lbl">Ingreso Año 1 (MXN)</div>
-          </div>
-          <div>
-            <div class="roi-val">10 meses</div>
-            <div class="roi-lbl">Recuperación inversión</div>
-          </div>
-          <div>
-            <div class="roi-val">2 municipios</div>
-            <div class="roi-lbl">Punto de equilibrio</div>
-          </div>
-        </div>
-        <div style="margin-top:10px;background:var(--dg);border-radius:12px;padding:14px 18px;text-align:center">
-          <div style="font-family:'Space Grotesk',sans-serif;font-size:14px;color:#fff;font-weight:600">Costo de hardware por unidad EcoSensor</div>
-          <div style="font-family:'Space Grotesk',sans-serif;font-size:28px;color:var(--amb);font-weight:700;margin:4px 0">$1,400 MXN</div>
-          <div style="font-size:11px;color:var(--mint)">Fase 1: prototipo virtual en simulador · Arquitectura completa · TecNM Morelos</div>
-        </div>
-      </div>
-
-      <!-- SLIDE 6: SUSTENTABILIDAD Y CICLO DE VIDA -->
-      <div class="slide">
-        <div style="font-family:'Space Grotesk',sans-serif;font-size:15px;font-weight:600;color:var(--dg);margin-bottom:10px">Sustentabilidad — 3 dimensiones y ciclo de vida del EcoSensor</div>
-        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
-          <div style="background:#E8F5EE;border-radius:10px;padding:10px;border-top:3px solid var(--mg)">
-            <div style="font-size:11px;font-weight:600;color:var(--mg);text-transform:uppercase;letter-spacing:.5px">Ambiental</div>
-            <div style="font-size:11px;color:var(--gry);margin-top:4px;line-height:1.4">Menos km recorridos por camiones, menos combustible y CO₂. Más residuos separados y aprovechados.</div>
-          </div>
-          <div style="background:#FDF5E0;border-radius:10px;padding:10px;border-top:3px solid var(--amb)">
-            <div style="font-size:11px;font-weight:600;color:#B8860B;text-transform:uppercase;letter-spacing:.5px">Social</div>
-            <div style="font-size:11px;color:var(--gry);margin-top:4px;line-height:1.4">Incentivos para que la ciudadanía separe sus residuos. Calles más limpias y contenedores sin desbordarse.</div>
-          </div>
-          <div style="background:#E8EEF5;border-radius:10px;padding:10px;border-top:3px solid #1A4A7A">
-            <div style="font-size:11px;font-weight:600;color:#1A4A7A;text-transform:uppercase;letter-spacing:.5px">Económica</div>
-            <div style="font-size:11px;color:var(--gry);margin-top:4px;line-height:1.4">Ahorro en combustible y horas de recolección para el municipio. Clientes nuevos para comercios locales.</div>
-          </div>
-        </div>
-        <div style="font-size:12px;font-weight:500;color:var(--gry);margin:10px 0 6px">Ciclo de vida del dispositivo — que la solución no genere su propio problema</div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-          <div style="background:var(--cr);border-radius:10px;padding:10px;border-left:3px solid var(--lg)">
-            <div style="font-size:12px;font-weight:600;color:var(--dg)">🧱 Materiales</div>
-            <div style="font-size:11px;color:var(--gry);margin-top:3px;line-height:1.4">Se instala en contenedores existentes (no se fabrican botes nuevos). Soportes impresos en plástico reciclado.</div>
-          </div>
-          <div style="background:var(--cr);border-radius:10px;padding:10px;border-left:3px solid var(--lg)">
-            <div style="font-size:12px;font-weight:600;color:var(--dg)">⚡ Uso</div>
-            <div style="font-size:11px;color:var(--gry);margin-top:3px;line-height:1.4">ESP32 en modo de bajo consumo (deep sleep): mide cada 15 min y despierta al abrir la tapa. Batería de 25–30 días.</div>
-          </div>
-          <div style="background:var(--cr);border-radius:10px;padding:10px;border-left:3px solid var(--lg)">
-            <div style="font-size:12px;font-weight:600;color:var(--dg)">🔧 Reparación</div>
-            <div style="font-size:11px;color:var(--gry);margin-top:3px;line-height:1.4">Diseño modular con conectores, sin soldar todo a una placa: se cambia solo la pieza dañada y se alarga la vida del equipo.</div>
-          </div>
-          <div style="background:var(--cr);border-radius:10px;padding:10px;border-left:3px solid var(--acc)">
-            <div style="font-size:12px;font-weight:600;color:var(--dg)">♻️ Fin de vida</div>
-            <div style="font-size:11px;color:var(--gry);margin-top:3px;line-height:1.4">Las baterías LiPo y placas se recuperan con un plan de manejo (LGPGIR) y van a acopio autorizado de residuos electrónicos.</div>
-          </div>
-        </div>
-        <div style="margin-top:10px;background:var(--dg);border-radius:10px;padding:10px 14px;font-size:11px;color:var(--mint);text-align:center">
-          Alineado con ODS 11 (ciudades sostenibles) · ODS 12 (producción y consumo responsables) · ODS 13 (acción por el clima)
-        </div>
-      </div>
-
-      <!-- SLIDE 7: FUENTES -->
-      <div class="slide">
-        <div style="font-family:'Space Grotesk',sans-serif;font-size:15px;font-weight:600;color:var(--dg);margin-bottom:10px">Fuentes y supuestos</div>
-        <div style="display:flex;flex-direction:column;gap:7px;font-size:11px;color:var(--txt);line-height:1.45">
-          <div style="background:var(--cr);border-radius:8px;padding:8px 12px"><b>[1]</b> SEMARNAT (2020). <i>Diagnóstico Básico para la Gestión Integral de los Residuos (DBGIR) 2020.</i> Generación de 120,128 t/día de residuos sólidos urbanos (≈44 millones t/año); composición: 46.42% orgánico aprovechable, 31.56% potencialmente reciclable, 22.03% otros.</div>
-          <div style="background:var(--cr);border-radius:8px;padding:8px 12px"><b>[2]</b> PLoS ONE (2024). Piloto de contenedores IoT con sensor ultrasónico y rutas dinámicas en 10 zonas de Lahore, Pakistán: −29% de combustible y emisiones, +32% de eficiencia de ruta.</div>
-          <div style="background:var(--cr);border-radius:8px;padding:8px 12px"><b>[3]</b> ISPRS Archives XLVIII-G (2025). Dubái: −19.1% de CO₂ solo con optimización de rutas (resultados preliminares).</div>
-          <div style="background:var(--cr);border-radius:8px;padding:8px 12px"><b>[4]</b> Kuzhin et al. (2024). Optimización de rutas basada en datos: −25% de distancia y −10% de combustible.</div>
-          <div style="background:var(--cr);border-radius:8px;padding:8px 12px"><b>[5]</b> Marco legal: Ley General para la Prevención y Gestión Integral de los Residuos (LGPGIR); Ley General de Cambio Climático; Agenda 2030 de la ONU (ODS 11, 12 y 13).</div>
-          <div style="background:#FFF3E0;border-radius:8px;padding:8px 12px;color:#7C4A00"><b>Supuestos del proyecto:</b> los datos del dashboard y la app son <b>simulados</b> para la demostración. El ahorro de EcoLoop se estima en el rango de los estudios [2]–[4] (10–30% de combustible). Equivalencia de CO₂ del auto: ≈0.18 kg CO₂/km (auto compacto a gasolina, estimación). Precios de componentes: tiendas de electrónica en México, 2026.</div>
-        </div>
-      </div>
-
-    </div>
-  </div>
-
-  <div class="nav-btns">
-    <button class="nbtn" id="btn-prev" onclick="goSlide(-1)" disabled>← Anterior</button>
-    <span class="slide-title" id="slide-title">Introducción</span>
-    <button class="nbtn" id="btn-next" onclick="goSlide(1)">Siguiente →</button>
-  </div>
-</div>
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script>
-const SLIDES = ['Introducción','Bote EcoSensor 3D','Mapa de Rutas','Sistema de Puntos','Modelo de Negocio','Sustentabilidad','Fuentes'];
-let cur = 0;
-
-function goSlide(d){
-  cur = Math.max(0, Math.min(SLIDES.length-1, cur+d));
-  document.getElementById('track').style.transform = `translateX(-${cur*100}%)`;
-  document.getElementById('slide-title').textContent = SLIDES[cur];
-  document.getElementById('btn-prev').disabled = cur===0;
-  document.getElementById('btn-next').disabled = cur===SLIDES.length-1;
-  document.querySelectorAll('.dot').forEach((dot,i)=>{
-    dot.classList.toggle('active', i===cur);
-  });
-  if(cur===2) setTimeout(drawMap,100);
-}
-
-// Build dots
-const dotsCont = document.getElementById('dots');
-SLIDES.forEach((_,i)=>{
-  const d = document.createElement('button');
-  d.className = 'dot' + (i===0?' active':'');
-  d.setAttribute('aria-label', SLIDES[i]);
-  d.onclick = ()=>{ goSlide(i-cur); };
-  dotsCont.appendChild(d);
-});
-
-// ─── THREE.JS 3D BIN ────────────────────────────────────────
-let scene, camera, renderer, binGroup, animFrame;
-let isDragging=false, prevMX=0, prevMY=0;
-let targetRotY=0.3, targetRotX=0.15, currentRotY=0.3, currentRotX=0.15;
-let viewMode='all';
-
-function initThree(){
-  const canvas = document.getElementById('three-canvas');
-  if(!canvas || !window.THREE) return;
-  const W = canvas.parentElement.clientWidth, H=canvas.clientHeight || 280;
-  canvas.width=W; canvas.height=H;
-
-  scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x1A4731);
-
-  camera = new THREE.PerspectiveCamera(45, W/H, 0.1, 100);
-  camera.position.set(0, 1.5, 5.5);
-
-  renderer = new THREE.WebGLRenderer({canvas, antialias:true});
-  renderer.setSize(W,H);
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-
-  const ambLight = new THREE.AmbientLight(0x95D5B2, 0.7);
-  scene.add(ambLight);
-
-  const dirLight = new THREE.DirectionalLight(0xffffff, 1.2);
-  dirLight.position.set(4,8,5);
-  dirLight.castShadow=true;
-  scene.add(dirLight);
-
-  const fillLight = new THREE.DirectionalLight(0x52B788, 0.5);
-  fillLight.position.set(-4,2,-3);
-  scene.add(fillLight);
-
-  binGroup = new THREE.Group();
-  scene.add(binGroup);
-
-  buildBin();
-  addParticles();
-
-  canvas.addEventListener('mousedown', e=>{isDragging=true;prevMX=e.clientX;prevMY=e.clientY});
-  canvas.addEventListener('mousemove', e=>{
-    if(!isDragging)return;
-    const dx=e.clientX-prevMX, dy=e.clientY-prevMY;
-    targetRotY += dx*0.012; targetRotX += dy*0.008;
-    targetRotX = Math.max(-0.6, Math.min(0.6, targetRotX));
-    prevMX=e.clientX; prevMY=e.clientY;
-  });
-  canvas.addEventListener('mouseup', ()=>isDragging=false);
-  canvas.addEventListener('mouseleave',()=>isDragging=false);
-  canvas.addEventListener('dblclick',()=>{
-    targetRotY=0.3; targetRotX=0.15;
-  });
-
-  // Touch events for mobile drag-to-rotate
-  canvas.addEventListener('touchstart', e=>{
-    if(e.touches.length===1){
-      isDragging=true;
-      prevMX=e.touches[0].clientX;
-      prevMY=e.touches[0].clientY;
-    }
-    e.preventDefault();
-  }, {passive:false});
-  canvas.addEventListener('touchmove', e=>{
-    if(!isDragging || e.touches.length!==1) return;
-    const dx=e.touches[0].clientX-prevMX, dy=e.touches[0].clientY-prevMY;
-    targetRotY += dx*0.012; targetRotX += dy*0.008;
-    targetRotX = Math.max(-0.6, Math.min(0.6, targetRotX));
-    prevMX=e.touches[0].clientX; prevMY=e.touches[0].clientY;
-    e.preventDefault();
-  }, {passive:false});
-  canvas.addEventListener('touchend', ()=>isDragging=false);
-
-  animate();
-}
-
-function buildBin(){
-  while(binGroup.children.length) binGroup.remove(binGroup.children[0]);
-
-  const MAT_BODY   = new THREE.MeshLambertMaterial({color:0x2D6A4F});
-  const MAT_DARK   = new THREE.MeshLambertMaterial({color:0x1A4731});
-  const MAT_LID    = new THREE.MeshLambertMaterial({color:0x52B788});
-  const MAT_SENSOR = new THREE.MeshLambertMaterial({color:0xF4A261, emissive:0xE76F51, emissiveIntensity:0.4});
-  const MAT_NFC    = new THREE.MeshLambertMaterial({color:0x4FC3F7, emissive:0x0288D1, emissiveIntensity:0.3});
-  const MAT_ORG    = new THREE.MeshLambertMaterial({color:0x66BB6A});
-  const MAT_REC    = new THREE.MeshLambertMaterial({color:0x42A5F5});
-  const MAT_NO     = new THREE.MeshLambertMaterial({color:0xEF5350});
-  const MAT_DIVID  = new THREE.MeshLambertMaterial({color:0x95D5B2});
-  const MAT_BAT    = new THREE.MeshLambertMaterial({color:0xFFF176, emissive:0xF9A825, emissiveIntensity:0.2});
-  const MAT_PANEL  = new THREE.MeshLambertMaterial({color:0x263238});
-
-  // Main body
-  const bodyGeo = new THREE.CylinderGeometry(0.82, 0.95, 2.4, 12);
-  const body = new THREE.Mesh(bodyGeo, MAT_BODY);
-  body.position.y = -0.2;
-  body.castShadow=true;
-  binGroup.add(body);
-
-  // Bottom
-  const botGeo = new THREE.CylinderGeometry(0.95, 0.95, 0.08, 12);
-  const bot = new THREE.Mesh(botGeo, MAT_DARK);
-  bot.position.y = -1.44;
-  binGroup.add(bot);
-
-  if(viewMode!=='sensor'){
-    // Compartment dividers (3 sections)
-    const divW = new THREE.BoxGeometry(0.05, 1.8, 1.6);
-    const div1 = new THREE.Mesh(divW, MAT_DIVID);
-    div1.position.set(0.28, -0.3, 0); binGroup.add(div1);
-    const div2 = new THREE.Mesh(divW, MAT_DIVID);
-    div2.position.set(-0.28, -0.3, 0); binGroup.add(div2);
-
-    // Slot labels (colored front panels)
-    const slotGeo = new THREE.BoxGeometry(0.45, 0.1, 0.02);
-    const s1 = new THREE.Mesh(slotGeo, MAT_ORG);
-    s1.position.set(-0.55, 0.6, 0.94); binGroup.add(s1);
-    const s2 = new THREE.Mesh(slotGeo, MAT_REC);
-    s2.position.set(0, 0.6, 0.94); binGroup.add(s2);
-    const s3 = new THREE.Mesh(slotGeo, MAT_NO);
-    s3.position.set(0.55, 0.6, 0.94); binGroup.add(s3);
-
-    // Slot openings (darker rects on front)
-    const holeGeo = new THREE.BoxGeometry(0.42, 0.18, 0.02);
-    const h1 = new THREE.Mesh(holeGeo, MAT_DARK);
-    h1.position.set(-0.55, 0.35, 0.945); binGroup.add(h1);
-    const h2 = new THREE.Mesh(holeGeo, MAT_DARK);
-    h2.position.set(0, 0.35, 0.945); binGroup.add(h2);
-    const h3 = new THREE.Mesh(holeGeo, MAT_DARK);
-    h3.position.set(0.55, 0.35, 0.945); binGroup.add(h3);
-  }
-
-  // Lid
-  const lidGeo = new THREE.CylinderGeometry(0.84, 0.84, 0.18, 12);
-  const lid = new THREE.Mesh(lidGeo, MAT_LID);
-  lid.position.y = 1.09;
-  binGroup.add(lid);
-
-  // Sensor dome (top)
-  const sensorGeo = new THREE.SphereGeometry(0.22, 12, 8, 0, Math.PI*2, 0, Math.PI/2);
-  const sensor = new THREE.Mesh(sensorGeo, MAT_SENSOR);
-  sensor.position.y = 1.2;
-  binGroup.add(sensor);
-
-  // Ultrasonic sensor pair
-  const usGeo = new THREE.CylinderGeometry(0.05,0.05,0.12,8);
-  const us1 = new THREE.Mesh(usGeo, MAT_SENSOR);
-  us1.position.set(-0.1, 1.22, 0); binGroup.add(us1);
-  const us2 = new THREE.Mesh(usGeo, MAT_SENSOR);
-  us2.position.set(0.1, 1.22, 0); binGroup.add(us2);
-
-  // NFC panel (front)
-  const nfcGeo = new THREE.BoxGeometry(0.3, 0.22, 0.04);
-  const nfc = new THREE.Mesh(nfcGeo, MAT_NFC);
-  nfc.position.set(0, -0.05, 0.96);
-  binGroup.add(nfc);
-
-  // NFC ring
-  const ringCurve = new THREE.TorusGeometry(0.09, 0.015, 8, 18);
-  const nfcRing = new THREE.Mesh(ringCurve, new THREE.MeshLambertMaterial({color:0xffffff, emissive:0x4FC3F7, emissiveIntensity:0.5}));
-  nfcRing.position.set(0,-0.05,0.98); binGroup.add(nfcRing);
-
-  if(viewMode!=='comp'){
-    // LoRa antenna
-    const antGeo = new THREE.CylinderGeometry(0.02, 0.02, 0.55, 6);
-    const ant = new THREE.Mesh(antGeo, MAT_PANEL);
-    ant.position.set(0.6, 1.35, 0); binGroup.add(ant);
-    const antTopGeo = new THREE.SphereGeometry(0.04, 6, 6);
-    const antTop = new THREE.Mesh(antTopGeo, MAT_SENSOR);
-    antTop.position.set(0.6, 1.64, 0); binGroup.add(antTop);
-
-    // Battery pack (back)
-    const batGeo = new THREE.BoxGeometry(0.35, 0.55, 0.12);
-    const bat = new THREE.Mesh(batGeo, MAT_BAT);
-    bat.position.set(-0.4, -0.7, -0.9); binGroup.add(bat);
-
-    // Electronics panel
-    const panGeo = new THREE.BoxGeometry(0.55, 0.45, 0.08);
-    const pan = new THREE.Mesh(panGeo, MAT_PANEL);
-    pan.position.set(0, -0.1, -0.95); binGroup.add(pan);
-
-    // LED strip (top rim)
-    const ledGeo = new THREE.TorusGeometry(0.83, 0.025, 6, 20, Math.PI*0.6);
-    const led = new THREE.Mesh(ledGeo, new THREE.MeshLambertMaterial({color:0x52B788, emissive:0x52B788, emissiveIntensity:0.8}));
-    led.position.y = 0.98; led.rotation.x=Math.PI/2;
-    binGroup.add(led);
-  }
-
-  // Ground shadow ring
-  const shadowGeo = new THREE.CircleGeometry(1.1, 24);
-  const shadowMat = new THREE.MeshBasicMaterial({color:0x0a2d1e, transparent:true, opacity:0.35});
-  const shadowMesh = new THREE.Mesh(shadowGeo, shadowMat);
-  shadowMesh.rotation.x = -Math.PI/2;
-  shadowMesh.position.y = -1.5;
-  binGroup.add(shadowMesh);
-}
-
-function addParticles(){
-  const pGeo = new THREE.BufferGeometry();
-  const positions = [], colors_arr = [];
-  for(let i=0;i<80;i++){
-    const r = 1.5+Math.random()*2.5;
-    const theta = Math.random()*Math.PI*2;
-    const phi = Math.random()*Math.PI;
-    positions.push(r*Math.sin(phi)*Math.cos(theta), r*Math.cos(phi)-0.2, r*Math.sin(phi)*Math.sin(theta));
-    const c = new THREE.Color(0x52B788);
-    colors_arr.push(c.r, c.g, c.b);
-  }
-  pGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(positions),3));
-  pGeo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(colors_arr),3));
-  const pMat = new THREE.PointsMaterial({size:0.04, vertexColors:true, transparent:true, opacity:0.6});
-  binGroup.add(new THREE.Points(pGeo, pMat));
-}
-
-let featHighlight = [
-  ()=>{ targetRotY=0.3; targetRotX=0.15; },
-  ()=>{ targetRotY=-0.8; targetRotX=0.25; },
-  ()=>{ targetRotY=0.0; targetRotX=0.05; },
-  ()=>{ targetRotY=Math.PI/4; targetRotX=0.4; },
-  ()=>{ targetRotY=-Math.PI/6; targetRotX=-0.1; },
-];
-function highlightFeat(i){
-  document.querySelectorAll('.feat').forEach((f,j)=>f.classList.toggle('active',j===i));
-  if(featHighlight[i]) featHighlight[i]();
-}
-
-window.setView = function(mode){
-  viewMode = mode;
-  ['btn-all','btn-sensor','btn-compartments'].forEach(id=>{
-    document.getElementById(id).classList.remove('active');
-  });
-  document.getElementById(mode==='all'?'btn-all':mode==='sensor'?'btn-sensor':'btn-compartments').classList.add('active');
-  buildBin();
-};
-
-let t=0;
-function animate(){
-  animFrame = requestAnimationFrame(animate);
-  t+=0.008;
-  if(!isDragging){
-    currentRotY += (targetRotY - currentRotY)*0.07;
-    currentRotX += (targetRotX - currentRotX)*0.07;
-    if(viewMode==='all') currentRotY += 0.004;
-  } else {
-    currentRotY = targetRotY;
-    currentRotX = targetRotX;
-  }
-  binGroup.rotation.y = currentRotY;
-  binGroup.rotation.x = currentRotX;
-
-  // Pulse sensor glow
-  if(binGroup.children){
-    binGroup.traverse(child=>{
-      if(child.isMesh && child.material && child.material.emissive){
-        const h = child.material.emissive.getHex();
-        if(h===0xE76F51 || h===0x52B788){
-          child.material.emissiveIntensity = 0.25 + 0.25*Math.sin(t*2.5);
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>EcoLoop · Pitch · InnovaTecNM 2026</title>
+    <meta name="theme-color" content="#ffffff">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230b0b0c'/%3E%3Cg fill='none' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M10 9.6a8.7 8.7 0 0 1 14.5 4.1' stroke='%23fff'/%3E%3Cpath d='M22 22.4A8.7 8.7 0 0 1 7.5 18.3' stroke='%23fff'/%3E%3Cpath d='M24.8 8.7v5.2h-5.2' stroke='%2312b76a'/%3E%3Cpath d='M7.2 23.3v-5.2h5.2' stroke='%2312b76a'/%3E%3C/g%3E%3C/svg%3E">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..24,500,0..1,0&display=block">
+    <style>
+        :root {
+            --ink: #0b0b0c;
+            --ink-2: #3a3d43;
+            --ink-3: #656a73;
+            --line: #e8e9ec;
+            --surface: #ffffff;
+            --surface-2: #f3f4f6;
+            --surface-3: #e9ebee;
+            --green: #0a7f49;
+            --green-fill: #12b76a;
+            --green-soft: #e3f6ec;
+            --amber: #f2a51a;
+            --red: #e0352b;
+            --shadow: 0 10px 30px rgba(12, 16, 24, .16), 0 2px 6px rgba(12, 16, 24, .08);
+            --ease: cubic-bezier(.16, 1, .3, 1);
+            /* Escala de texto pensada para proyector: crece con la pantalla */
+            --t-hero: clamp(40px, 6.2vw, 96px);
+            --t-h: clamp(30px, 3.6vw, 56px);
+            --t-lead: clamp(17px, 1.55vw, 24px);
+            --t-body: clamp(15px, 1.15vw, 18px);
+            --t-small: clamp(13px, .95vw, 15px);
+            --pad: clamp(20px, 5vw, 88px);
         }
-      }
-    });
-  }
-  renderer.render(scene,camera);
-}
 
-// ─── MAP CANVAS ────────────────────────────────────────────────
-function drawMap(){
-  const canvas = document.getElementById('map-canvas');
-  if(!canvas) return;
-  const W = canvas.parentElement.clientWidth;
-  const H = canvas.clientHeight || 300;
-  canvas.width = W; canvas.height = H;
-  const ctx = canvas.getContext('2d');
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+        }
 
-  // Background - street grid
-  ctx.fillStyle='#e8f0e4';
-  ctx.fillRect(0,0,W,H);
+        html,
+        body {
+            margin: 0;
+            height: 100%;
+        }
 
-  // Grid streets
-  ctx.strokeStyle='#fff';
-  ctx.lineWidth=8;
-  for(let x=0;x<W;x+=W/6){ ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke(); }
-  for(let y=0;y<H;y+=H/5){ ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke(); }
+        body {
+            font: 400 var(--t-body)/1.5 'Inter', system-ui, sans-serif;
+            color: var(--ink);
+            background: var(--surface);
+            -webkit-font-smoothing: antialiased;
+            font-feature-settings: 'cv11';
+            overflow: hidden;
+        }
 
-  // Blocks (city blocks)
-  ctx.fillStyle='#d5e8cf';
-  const bw=W/6-10, bh=H/5-10;
-  for(let bx=0;bx<6;bx++) for(let by=0;by<5;by++){
-    ctx.fillRect(bx*(W/6)+5, by*(H/5)+5, bw, bh);
-  }
+        ::selection {
+            background: color-mix(in srgb, var(--green-fill) 30%, transparent);
+        }
 
-  // Containers with fill levels
-  const bins = [
-    {x:W*.12,y:H*.18,fill:0.95,id:'B1'},
-    {x:W*.28,y:H*.08,fill:0.45,id:'B2'},
-    {x:W*.48,y:H*.20,fill:0.85,id:'B3'},
-    {x:W*.65,y:H*.12,fill:0.30,id:'B4'},
-    {x:W*.82,y:H*.22,fill:0.72,id:'B5'},
-    {x:W*.15,y:H*.48,fill:0.60,id:'B6'},
-    {x:W*.35,y:H*.58,fill:0.88,id:'B7'},
-    {x:W*.55,y:H*.45,fill:0.25,id:'B8'},
-    {x:W*.72,y:H*.55,fill:0.50,id:'B9'},
-    {x:W*.88,y:H*.65,fill:0.78,id:'B10'},
-    {x:W*.20,y:H*.78,fill:0.40,id:'B11'},
-    {x:W*.42,y:H*.82,fill:0.92,id:'B12'},
-    {x:W*.62,y:H*.75,fill:0.15,id:'B13'},
-  ];
+        :focus-visible {
+            outline: 2px solid var(--green-fill);
+            outline-offset: 3px;
+        }
 
-  // Optimal route (connects full bins only)
-  const fullBins = bins.filter(b=>b.fill>=0.7);
-  // Truck start
-  const start = {x:W*.05, y:H*.5};
-  const depot  = {x:W*.95, y:H*.5};
+        a {
+            color: inherit;
+        }
 
-  // Draw route
-  ctx.strokeStyle='#52B788';
-  ctx.lineWidth=3;
-  ctx.setLineDash([8,4]);
-  ctx.shadowColor='#52B788';
-  ctx.shadowBlur=8;
-  ctx.beginPath();
-  ctx.moveTo(start.x, start.y);
-  // Sort full bins by proximity for a Greedy path
-  let route = [...fullBins];
-  route.sort((a,b)=>a.x-b.x);
-  route.forEach(b=>ctx.lineTo(b.x,b.y));
-  ctx.lineTo(depot.x, depot.y);
-  ctx.stroke();
-  ctx.setLineDash([]);
-  ctx.shadowBlur=0;
+        button {
+            font: inherit;
+            color: inherit;
+        }
 
-  // Truck icon
-  const tx=start.x, ty=start.y;
-  ctx.fillStyle='#1A4731';
-  ctx.beginPath();
-  ctx.roundRect(tx-18,ty-12,36,20,5);
-  ctx.fill();
-  ctx.fillStyle='#fff';
-  ctx.font='bold 11px DM Sans, sans-serif';
-  ctx.textAlign='center';
-  ctx.fillText('🚛',tx,ty+3);
+        .ms {
+            font-family: 'Material Symbols Rounded';
+            font-weight: 500;
+            font-size: 1.35em;
+            line-height: 1;
+            font-variation-settings: 'FILL' 0, 'opsz' 24;
+            display: inline-block;
+            user-select: none;
+            flex-shrink: 0;
+        }
 
-  // Draw bins
-  bins.forEach(b=>{
-    const c = b.fill>=0.8?'#E74C3C': b.fill>=0.4?'#F39C12':'#2ECC71';
-    // shadow
-    ctx.fillStyle='rgba(0,0,0,0.15)';
-    ctx.beginPath();
-    ctx.ellipse(b.x+2,b.y+14,10,4,0,0,Math.PI*2);
-    ctx.fill();
-    // body
-    ctx.fillStyle=c;
-    ctx.beginPath();
-    ctx.roundRect(b.x-10,b.y-14,20,24,4);
-    ctx.fill();
-    // fill indicator
-    ctx.fillStyle='rgba(255,255,255,0.5)';
-    ctx.beginPath();
-    const fh = 18*(1-b.fill);
-    ctx.rect(b.x-8, b.y-12, 16, fh);
-    ctx.fill();
-    // lid
-    ctx.fillStyle='#2C3E50';
-    ctx.beginPath();
-    ctx.roundRect(b.x-11,b.y-18,22,6,3);
-    ctx.fill();
-    // label
-    ctx.fillStyle='#fff';
-    ctx.font='bold 8px DM Sans,sans-serif';
-    ctx.textAlign='center';
-    ctx.fillText(b.id, b.x, b.y+6);
-    // fill %
-    if(b.fill>=0.8){
-      ctx.fillStyle='#E74C3C';
-      ctx.font='bold 9px DM Sans,sans-serif';
-      ctx.fillText(Math.round(b.fill*100)+'%', b.x, b.y+24);
-    }
-  });
+        .ms.fill {
+            font-variation-settings: 'FILL' 1, 'opsz' 24;
+        }
 
-  // Legend - depot
-  ctx.fillStyle='#1A4731';
-  ctx.beginPath();
-  ctx.arc(depot.x, depot.y, 10,0,Math.PI*2);
-  ctx.fill();
-  ctx.fillStyle='#fff';
-  ctx.font='9px DM Sans,sans-serif';
-  ctx.fillText('D',depot.x,depot.y+3);
+        .num {
+            font-variant-numeric: tabular-nums;
+        }
 
-  // Animate route loop
-  let dash=0;
-  function animateRoute(){
-    dash+=1.5;
-    ctx.clearRect(0,0,W,H);
-    ctx.fillStyle='#e8f0e4'; ctx.fillRect(0,0,W,H);
-    ctx.strokeStyle='#fff'; ctx.lineWidth=8;
-    for(let x=0;x<W;x+=W/6){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
-    for(let y=0;y<H;y+=H/5){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
-    ctx.fillStyle='#d5e8cf';
-    for(let bx=0;bx<6;bx++) for(let by=0;by<5;by++) ctx.fillRect(bx*(W/6)+5,by*(H/5)+5,bw,bh);
-    ctx.strokeStyle='#52B788'; ctx.lineWidth=3;
-    ctx.setLineDash([8,4]); ctx.lineDashOffset=-dash;
-    ctx.shadowColor='#52B788'; ctx.shadowBlur=8;
-    ctx.beginPath(); ctx.moveTo(start.x,start.y);
-    route.forEach(b=>ctx.lineTo(b.x,b.y));
-    ctx.lineTo(depot.x,depot.y); ctx.stroke();
-    ctx.setLineDash([]); ctx.shadowBlur=0; ctx.lineDashOffset=0;
-    ctx.fillStyle='#1A4731'; ctx.beginPath();
-    ctx.roundRect(tx-18,ty-12,36,20,5); ctx.fill();
-    ctx.fillStyle='#fff'; ctx.font='bold 11px DM Sans,sans-serif'; ctx.textAlign='center';
-    ctx.fillText('🚛',tx,ty+3);
-    bins.forEach(b=>{
-      const c=b.fill>=0.8?'#E74C3C':b.fill>=0.4?'#F39C12':'#2ECC71';
-      ctx.fillStyle='rgba(0,0,0,0.15)'; ctx.beginPath();
-      ctx.ellipse(b.x+2,b.y+14,10,4,0,0,Math.PI*2); ctx.fill();
-      ctx.fillStyle=c; ctx.beginPath();
-      ctx.roundRect(b.x-10,b.y-14,20,24,4); ctx.fill();
-      ctx.fillStyle='rgba(255,255,255,0.5)'; ctx.beginPath();
-      const fh=18*(1-b.fill); ctx.rect(b.x-8,b.y-12,16,fh); ctx.fill();
-      ctx.fillStyle='#2C3E50'; ctx.beginPath();
-      ctx.roundRect(b.x-11,b.y-18,22,6,3); ctx.fill();
-      ctx.fillStyle='#fff'; ctx.font='bold 8px DM Sans,sans-serif';
-      ctx.textAlign='center'; ctx.fillText(b.id,b.x,b.y+6);
-      if(b.fill>=0.8){ ctx.fillStyle='#E74C3C'; ctx.font='bold 9px DM Sans,sans-serif'; ctx.fillText(Math.round(b.fill*100)+'%',b.x,b.y+24); }
-    });
-    ctx.fillStyle='#1A4731'; ctx.beginPath();
-    ctx.arc(depot.x,depot.y,10,0,Math.PI*2); ctx.fill();
-    ctx.fillStyle='#fff'; ctx.font='9px DM Sans,sans-serif'; ctx.fillText('D',depot.x,depot.y+3);
-    requestAnimationFrame(animateRoute);
-  }
-  animateRoute();
-}
+        /* ───────── Estructura ───────── */
+        .deck {
+            position: fixed;
+            inset: 0 0 72px 0;
+            overflow: hidden;
+        }
 
-// Init Three.js after libraries load
-function tryInit(){
-  if(window.THREE){ initThree(); }
-  else { setTimeout(tryInit, 200); }
-}
-tryInit();
+        .pista {
+            display: flex;
+            height: 100%;
+            transition: transform .6s var(--ease);
+        }
 
-// ─── RESPONSIVE RESIZE HANDLER ──────────────────────────────────
-let resizeTimer;
-window.addEventListener('resize', function(){
-  clearTimeout(resizeTimer);
-  resizeTimer = setTimeout(function(){
-    // Resize Three.js canvas
-    if(renderer && camera){
-      const canvas3d = document.getElementById('three-canvas');
-      if(canvas3d && canvas3d.parentElement){
-        const W = canvas3d.parentElement.clientWidth;
-        const H = canvas3d.clientHeight || 280;
-        renderer.setSize(W, H);
-        camera.aspect = W / H;
-        camera.updateProjectionMatrix();
-      }
-    }
-    // Redraw map canvas if on that slide
-    if(cur === 2) drawMap();
-  }, 150);
-});
+        .slide {
+            flex: 0 0 100%;
+            height: 100%;
+            overflow-y: auto;
+            padding: clamp(24px, 5vh, 64px) var(--pad);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            scrollbar-width: thin;
+        }
 
-// Also handle orientation change for mobile
-window.addEventListener('orientationchange', function(){
-  setTimeout(function(){
-    if(renderer && camera){
-      const canvas3d = document.getElementById('three-canvas');
-      if(canvas3d && canvas3d.parentElement){
-        const W = canvas3d.parentElement.clientWidth;
-        const H = canvas3d.clientHeight || 280;
-        renderer.setSize(W, H);
-        camera.aspect = W / H;
-        camera.updateProjectionMatrix();
-      }
-    }
-    if(cur === 2) drawMap();
-  }, 300);
-});
-</script>
+        .slide>* {
+            width: 100%;
+            max-width: 1360px;
+            margin-inline: auto;
+        }
+
+        .slide[aria-hidden="true"] * {
+            visibility: hidden;
+        }
+
+        .slide.activa .entra {
+            animation: entra .7s var(--ease) both;
+        }
+
+        .slide.activa .entra:nth-child(2) {
+            animation-delay: .06s;
+        }
+
+        .slide.activa .entra:nth-child(3) {
+            animation-delay: .12s;
+        }
+
+        .slide.activa .entra:nth-child(4) {
+            animation-delay: .18s;
+        }
+
+        @keyframes entra {
+            from {
+                opacity: 0;
+                transform: translateY(14px);
+            }
+        }
+
+        h1,
+        h2 {
+            margin: 0;
+            font-weight: 800;
+            letter-spacing: -.03em;
+            line-height: 1.04;
+            text-wrap: balance;
+        }
+
+        h1 {
+            font-size: var(--t-hero);
+        }
+
+        h2 {
+            font-size: var(--t-h);
+        }
+
+        h3 {
+            margin: 0;
+            font-size: 1.1em;
+            font-weight: 700;
+            letter-spacing: -.01em;
+        }
+
+        .lead {
+            margin: .7em 0 0;
+            font-size: var(--t-lead);
+            color: var(--ink-2);
+            max-width: 46em;
+            line-height: 1.5;
+        }
+
+        .verde {
+            color: var(--green);
+        }
+
+        .cita {
+            font-size: .72em;
+            color: var(--ink-3);
+            font-weight: 600;
+            vertical-align: .35em;
+        }
+
+        .pie-fuente {
+            margin-top: 1.6em;
+            font-size: var(--t-small);
+            color: var(--ink-3);
+        }
+
+        .dos {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+            gap: clamp(28px, 4vw, 72px);
+            align-items: center;
+        }
+
+        /* ───────── 1 · Portada ───────── */
+        .marca {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: clamp(28px, 6vh, 64px);
+        }
+
+        .marca-ico {
+            width: 52px;
+            height: 52px;
+            border-radius: 15px;
+            background: #0b0b0c;
+            display: grid;
+            place-items: center;
+        }
+
+        .marca-ico svg {
+            width: 34px;
+            height: 34px;
+        }
+
+        .marca strong {
+            font-size: 26px;
+            font-weight: 800;
+            letter-spacing: -.02em;
+            display: block;
+            line-height: 1.1;
+        }
+
+        .marca small {
+            color: var(--ink-3);
+            font-size: 15px;
+        }
+
+        .hechos {
+            list-style: none;
+            margin: clamp(32px, 6vh, 64px) 0 0;
+            padding: 0;
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 0;
+            border-top: 1px solid var(--line);
+        }
+
+        .hechos li {
+            padding: 1.2em 1.5em 0 0;
+            font-size: var(--t-lead);
+            color: var(--ink-2);
+            line-height: 1.35;
+        }
+
+        .hechos li+li {
+            padding-left: 1.5em;
+            border-left: 1px solid var(--line);
+        }
+
+        .hechos b {
+            display: block;
+            font-size: 2em;
+            font-weight: 800;
+            letter-spacing: -.035em;
+            color: var(--ink);
+            font-variant-numeric: tabular-nums;
+            line-height: 1.1;
+        }
+
+        /* ───────── 2 · Cómo funciona ───────── */
+        .cadena {
+            list-style: none;
+            margin: clamp(32px, 6vh, 64px) 0 0;
+            padding: 0;
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            counter-reset: paso;
+        }
+
+        .cadena li {
+            position: relative;
+            padding-right: 1.6em;
+        }
+
+        .cadena li::before {
+            counter-increment: paso;
+            content: counter(paso);
+            display: grid;
+            place-items: center;
+            width: 2.4em;
+            height: 2.4em;
+            border-radius: 50%;
+            background: var(--ink);
+            color: #fff;
+            font-weight: 700;
+            position: relative;
+            z-index: 1;
+        }
+
+        .cadena li:last-child::before {
+            background: var(--green-fill);
+        }
+
+        .cadena li:not(:last-child)::after {
+            content: '';
+            position: absolute;
+            top: 1.15em;
+            left: 2.4em;
+            right: 0;
+            height: 2px;
+            background: var(--line);
+        }
+
+        .cadena h3 {
+            margin: 1em 0 .4em;
+            font-size: var(--t-lead);
+        }
+
+        .cadena p {
+            margin: 0;
+            color: var(--ink-2);
+        }
+
+        /* ───────── 3 · EcoSensor ───────── */
+        .corte {
+            width: 100%;
+            max-height: 62vh;
+            display: block;
+        }
+
+        .componentes {
+            list-style: none;
+            margin: 1.4em 0 0;
+            padding: 0;
+        }
+
+        .componente {
+            display: grid;
+            grid-template-columns: 2.6em 1fr;
+            gap: .9em;
+            padding: .8em .9em;
+            margin: 0 -.9em;
+            border-radius: 14px;
+            cursor: pointer;
+            transition: background .2s var(--ease);
+        }
+
+        .componente:hover,
+        .componente[aria-pressed="true"] {
+            background: var(--surface-2);
+        }
+
+        .componente .ico {
+            width: 2.6em;
+            height: 2.6em;
+            border-radius: 12px;
+            background: var(--surface-2);
+            display: grid;
+            place-items: center;
+            transition: background .2s var(--ease), color .2s var(--ease);
+        }
+
+        .componente[aria-pressed="true"] .ico {
+            background: var(--ink);
+            color: #fff;
+        }
+
+        .componente p {
+            margin: .15em 0 0;
+            color: var(--ink-2);
+            font-size: var(--t-small);
+        }
+
+        .corte .zona {
+            transition: opacity .3s var(--ease);
+        }
+
+        .corte[data-foco] .zona {
+            opacity: .25;
+        }
+
+        .corte[data-foco="0"] .z0,
+        .corte[data-foco="1"] .z1,
+        .corte[data-foco="2"] .z2,
+        .corte[data-foco="3"] .z3,
+        .corte[data-foco="4"] .z4 {
+            opacity: 1;
+        }
+
+        .onda {
+            animation: onda 2s ease-out infinite;
+            transform-origin: 50% 0;
+        }
+
+        .onda:nth-of-type(2) {
+            animation-delay: .5s;
+        }
+
+        .onda:nth-of-type(3) {
+            animation-delay: 1s;
+        }
+
+        @keyframes onda {
+            from {
+                opacity: .9;
+                transform: translateY(0);
+            }
+
+            to {
+                opacity: 0;
+                transform: translateY(70px);
+            }
+        }
+
+        .acciones {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 1.6em;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            min-height: 52px;
+            padding: 0 22px;
+            border-radius: 14px;
+            font-size: 16px;
+            font-weight: 700;
+            text-decoration: none;
+            border: 0;
+            cursor: pointer;
+            transition: transform .12s var(--ease), background .2s var(--ease);
+        }
+
+        .btn:active {
+            transform: scale(.98);
+        }
+
+        .btn-primary {
+            background: var(--ink);
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            background: #26282c;
+        }
+
+        .btn-secondary {
+            background: var(--surface-2);
+        }
+
+        .btn-secondary:hover {
+            background: var(--surface-3);
+        }
+
+        /* ───────── 4 · Rutas ───────── */
+        .mapa {
+            position: relative;
+            border-radius: 24px;
+            background: #eceef1;
+            overflow: hidden;
+            aspect-ratio: 5 / 4;
+            box-shadow: var(--shadow);
+        }
+
+        .mapa svg {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        .mapa .fija {
+            stroke-dasharray: 6 7;
+        }
+
+        .mapa .opt {
+            stroke-dasharray: 1;
+            stroke-dashoffset: 1;
+        }
+
+        .slide.activa .mapa .opt {
+            animation: dibujar 3.6s var(--ease) .5s forwards;
+        }
+
+        @keyframes dibujar {
+            to {
+                stroke-dashoffset: 0;
+            }
+        }
+
+        .cifras {
+            list-style: none;
+            margin: 1.6em 0 0;
+            padding: 0;
+            display: grid;
+            gap: 1.1em;
+        }
+
+        .cifras li {
+            display: grid;
+            grid-template-columns: minmax(5.2em, auto) 1fr;
+            gap: 1em;
+            align-items: baseline;
+            padding-bottom: 1.1em;
+            border-bottom: 1px solid var(--line);
+            color: var(--ink-2);
+        }
+
+        .cifras b {
+            font-size: 2em;
+            font-weight: 800;
+            letter-spacing: -.035em;
+            color: var(--ink);
+            font-variant-numeric: tabular-nums;
+            line-height: 1;
+            white-space: nowrap;
+        }
+
+        .cifras li:first-child b {
+            color: var(--green);
+        }
+
+        /* ───────── 5 · Puntos ───────── */
+        .reglas {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .reglas li {
+            padding: 1em 1.1em;
+            border-radius: 16px;
+            background: var(--surface-2);
+            color: var(--ink-2);
+            font-size: var(--t-small);
+        }
+
+        .reglas b {
+            display: block;
+            font-size: 2.1em;
+            font-weight: 800;
+            letter-spacing: -.035em;
+            color: var(--ink);
+            line-height: 1.1;
+        }
+
+        .reglas li:nth-child(2) {
+            background: var(--ink);
+            color: #c9ccd2;
+        }
+
+        .reglas li:nth-child(2) b {
+            color: #fff;
+        }
+
+        .antifraude {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .antifraude li {
+            display: grid;
+            grid-template-columns: 2.6em 1fr;
+            gap: .9em;
+            align-items: start;
+            padding: .8em 0;
+        }
+
+        .antifraude li+li {
+            border-top: 1px solid var(--line);
+        }
+
+        .antifraude .ico {
+            width: 2.6em;
+            height: 2.6em;
+            border-radius: 50%;
+            background: var(--surface-2);
+            display: grid;
+            place-items: center;
+        }
+
+        .antifraude li.clave .ico {
+            background: var(--green-fill);
+            color: #fff;
+        }
+
+        .antifraude p {
+            margin: .1em 0 0;
+            color: var(--ink-2);
+            font-size: var(--t-small);
+        }
+
+        .nota {
+            margin-top: 1.2em;
+            padding: 1em 1.2em;
+            border-radius: 16px;
+            background: var(--surface-2);
+            font-size: var(--t-small);
+            color: var(--ink-2);
+        }
+
+        /* ───────── 6 · Negocio ───────── */
+        .ingresos {
+            list-style: none;
+            margin: clamp(24px, 5vh, 48px) 0 0;
+            padding: 0;
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            border-top: 2px solid var(--ink);
+        }
+
+        .ingresos li {
+            padding: 1.1em 1.4em 0 0;
+        }
+
+        .ingresos li+li {
+            padding-left: 1.4em;
+            border-left: 1px solid var(--line);
+        }
+
+        .ingresos span {
+            font-size: var(--t-small);
+            color: var(--ink-3);
+            font-weight: 600;
+        }
+
+        .ingresos b {
+            display: block;
+            margin: .2em 0 .35em;
+            font-size: 1.7em;
+            font-weight: 800;
+            letter-spacing: -.03em;
+            line-height: 1.1;
+        }
+
+        .ingresos p {
+            margin: 0;
+            color: var(--ink-2);
+            font-size: var(--t-small);
+        }
+
+        .resumen-negocio {
+            margin-top: clamp(28px, 6vh, 56px);
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .resumen-negocio div {
+            padding: 1.1em 1.2em;
+            border-radius: 16px;
+            background: var(--surface-2);
+            color: var(--ink-2);
+            font-size: var(--t-small);
+        }
+
+        .resumen-negocio div:first-child {
+            background: var(--ink);
+            color: #c9ccd2;
+        }
+
+        .resumen-negocio b {
+            display: block;
+            font-size: 2em;
+            font-weight: 800;
+            letter-spacing: -.035em;
+            color: var(--ink);
+            line-height: 1.1;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .resumen-negocio div:first-child b {
+            color: #fff;
+        }
+
+        /* ───────── 7 · Sustentabilidad ───────── */
+        .dimensiones {
+            list-style: none;
+            margin: clamp(24px, 4vh, 40px) 0 0;
+            padding: 0;
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: clamp(20px, 3vw, 48px);
+        }
+
+        .dimensiones .ms {
+            color: var(--green);
+            font-size: 1.8em;
+        }
+
+        .dimensiones h3 {
+            margin: .5em 0 .3em;
+            font-size: var(--t-lead);
+        }
+
+        .dimensiones p {
+            margin: 0;
+            color: var(--ink-2);
+        }
+
+        .ciclo {
+            list-style: none;
+            margin: clamp(24px, 5vh, 48px) 0 0;
+            padding: 0;
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 10px;
+            counter-reset: etapa;
+        }
+
+        .ciclo li {
+            padding: 1em 1.1em 1.1em;
+            border-radius: 16px;
+            background: var(--surface-2);
+            font-size: var(--t-small);
+            color: var(--ink-2);
+        }
+
+        .ciclo strong {
+            display: flex;
+            align-items: center;
+            gap: .5em;
+            color: var(--ink);
+            font-size: 1.1em;
+            margin-bottom: .35em;
+        }
+
+        .ciclo-titulo {
+            margin: clamp(24px, 5vh, 48px) 0 0;
+            font-size: var(--t-lead);
+            font-weight: 700;
+            letter-spacing: -.01em;
+        }
+
+        .ciclo-titulo+.ciclo {
+            margin-top: 14px;
+        }
+
+        .ods {
+            margin-top: 1.4em;
+            font-size: var(--t-small);
+            color: var(--ink-3);
+        }
+
+        /* ───────── 8 · Fuentes ───────── */
+        .fuentes {
+            margin: clamp(20px, 4vh, 36px) 0 0;
+            padding: 0;
+            list-style: none;
+            display: grid;
+            gap: 0;
+            font-size: var(--t-small);
+            color: var(--ink-2);
+            max-width: 72em;
+        }
+
+        .fuentes li {
+            display: grid;
+            grid-template-columns: 2.6em 1fr;
+            gap: .6em;
+            padding: .8em 0;
+            border-top: 1px solid var(--line);
+        }
+
+        .fuentes li>b:first-child {
+            color: var(--ink);
+        }
+
+        .supuestos {
+            margin-top: 1em;
+            padding: 1.1em 1.3em;
+            border-radius: 16px;
+            background: var(--surface-2);
+            font-size: var(--t-small);
+            color: var(--ink-2);
+            max-width: 72em;
+        }
+
+        .supuestos b {
+            color: var(--ink);
+        }
+
+        /* ───────── Barra de navegación ───────── */
+        .barra {
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 72px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 0 max(16px, calc(var(--pad) - 8px));
+            padding-bottom: env(safe-area-inset-bottom);
+            border-top: 1px solid var(--line);
+            background: var(--surface);
+            z-index: 5;
+        }
+
+        .volver {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 12px 8px 8px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none;
+            color: var(--ink-2);
+        }
+
+        .volver:hover {
+            background: var(--surface-2);
+            color: var(--ink);
+        }
+
+        .progreso {
+            flex: 1;
+            display: flex;
+            gap: 6px;
+            align-items: center;
+            min-width: 0;
+        }
+
+        .progreso button {
+            flex: 1;
+            height: 28px;
+            border: 0;
+            padding: 0;
+            background: none;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .progreso button::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: 12px;
+            height: 4px;
+            border-radius: 4px;
+            background: var(--surface-3);
+            transition: background .3s var(--ease);
+        }
+
+        .progreso button.visto::before {
+            background: var(--ink);
+        }
+
+        .progreso button[aria-current="step"]::before {
+            background: var(--green-fill);
+        }
+
+        .titulo-actual {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--ink-2);
+            white-space: nowrap;
+            min-width: 10.5em;
+        }
+
+        .titulo-actual span {
+            color: var(--ink-3);
+            font-weight: 500;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .flechas {
+            display: flex;
+            gap: 8px;
+        }
+
+        .flecha {
+            width: 46px;
+            height: 46px;
+            border-radius: 14px;
+            border: 0;
+            display: grid;
+            place-items: center;
+            cursor: pointer;
+            background: var(--surface-2);
+            transition: background .2s var(--ease), transform .12s var(--ease);
+        }
+
+        .flecha:hover:not(:disabled) {
+            background: var(--surface-3);
+        }
+
+        .flecha:active:not(:disabled) {
+            transform: scale(.95);
+        }
+
+        .flecha.sig {
+            background: var(--ink);
+            color: #fff;
+        }
+
+        .flecha.sig:hover:not(:disabled) {
+            background: #26282c;
+        }
+
+        .flecha:disabled {
+            opacity: .35;
+            cursor: default;
+        }
+
+        /* ───────── Responsivo ───────── */
+        @media (max-width: 900px) {
+            .slide {
+                justify-content: flex-start;
+            }
+
+            .dos {
+                grid-template-columns: 1fr;
+            }
+
+            .cadena,
+            .ingresos,
+            .ciclo,
+            .resumen-negocio {
+                grid-template-columns: 1fr 1fr;
+                row-gap: 28px;
+            }
+
+            .cadena li:nth-child(2)::after {
+                display: none;
+            }
+
+            .ingresos li:nth-child(3) {
+                padding-left: 0;
+                border-left: 0;
+            }
+
+            .dimensiones {
+                grid-template-columns: 1fr;
+            }
+
+            .titulo-actual {
+                min-width: 0;
+            }
+
+            .volver span:last-child,
+            .progreso {
+                display: none;
+            }
+
+            .titulo-actual {
+                flex: 1;
+            }
+        }
+
+        @media (max-width: 560px) {
+
+            .hechos,
+            .cadena,
+            .ingresos,
+            .ciclo,
+            .reglas {
+                grid-template-columns: 1fr;
+            }
+
+            .hechos li+li {
+                padding-left: 0;
+                border-left: 0;
+                border-top: 1px solid var(--line);
+                margin-top: 1em;
+            }
+
+            .cadena li::after {
+                display: none;
+            }
+
+            .ingresos li,
+            .ingresos li+li {
+                padding: 1em 0 0;
+                border-left: 0;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+
+            *,
+            *::before,
+            *::after {
+                animation-duration: .01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: .01ms !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <main class="deck" aria-roledescription="presentación" aria-label="Pitch de EcoLoop">
+        <div class="pista" id="pista">
+
+            <!-- 1 · Portada -->
+            <section class="slide" data-titulo="Introducción" aria-roledescription="diapositiva">
+                <div>
+                    <div class="marca entra">
+                        <span class="marca-ico" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round">
+                                <path d="M7.5 7.2a6.5 6.5 0 0 1 10.9 3.1" />
+                                <path d="M16.5 16.8A6.5 6.5 0 0 1 5.6 13.7" />
+                                <path d="M18.6 6.5v3.9h-3.9" stroke="#12b76a" />
+                                <path d="M5.4 17.5v-3.9h3.9" stroke="#12b76a" />
+                            </svg>
+                        </span>
+                        <span><strong>EcoLoop</strong><small>InnovaTecNM 2026 · Cuautla, Morelos</small></span>
+                    </div>
+                    <h1 class="entra">Recoger la basura solo donde <span class="verde">hace falta</span>, y premiar a quien separa.</h1>
+                    <p class="lead entra">Un sensor en cada contenedor, rutas que se recalculan por las calles reales y puntos canjeables por cada depósito validado.</p>
+                    <ul class="hechos entra">
+                        <li><b class="num">44 M</b>de toneladas de residuos genera México cada año<span class="cita">[1]</span></li>
+                        <li><b class="num">78 %</b>es aprovechable: orgánico más reciclable<span class="cita">[1]</span></li>
+                        <li><b class="num">31.6 %</b>podría reciclarse, si llegara separado<span class="cita">[1]</span></li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- 2 · Cómo funciona -->
+            <section class="slide" data-titulo="Cómo funciona" aria-roledescription="diapositiva">
+                <div>
+                    <h2 class="entra">Hoy el camión pasa por todos los contenedores, llenos o vacíos.</h2>
+                    <p class="lead entra">EcoLoop cambia la rutina fija por una ruta que se decide con datos.</p>
+                    <ol class="cadena entra">
+                        <li>
+                            <h3>El sensor mide</h3>
+                            <p>Un ESP32 con sensor ultrasónico mide el llenado y detecta cuando se abre la tapa.</p>
+                        </li>
+                        <li>
+                            <h3>Envía el dato</h3>
+                            <p>Cada lectura llega al servidor del municipio y aparece en el dashboard en segundos.</p>
+                        </li>
+                        <li>
+                            <h3>Se recalcula la ruta</h3>
+                            <p>Solo entran los contenedores con 60 % o más; el orden se calcula por calles reales.</p>
+                        </li>
+                        <li>
+                            <h3>Se ahorra y se premia</h3>
+                            <p>Menos kilómetros, diésel y CO₂. Quien recicla gana puntos, con validación antifraude.</p>
+                        </li>
+                    </ol>
+                </div>
+            </section>
+
+            <!-- 3 · EcoSensor -->
+            <section class="slide" data-titulo="El EcoSensor" aria-roledescription="diapositiva">
+                <div class="dos">
+                    <svg class="corte entra" id="corte" viewBox="0 0 420 460" role="img" aria-label="Corte del contenedor con el EcoSensor en la tapa">
+                        <!-- cuerpo -->
+                        <path d="M70 120 L 350 120 L 330 440 L 90 440 Z" fill="#f3f4f6" stroke="#0b0b0c" stroke-width="3" stroke-linejoin="round" />
+                        <!-- residuos -->
+                        <g class="zona z0 z3">
+                            <path d="M84 330 L 336 330 L 330 440 L 90 440 Z" fill="#12b76a" opacity=".22" />
+                            <path d="M84 330 Q 130 316 170 330 T 250 328 T 336 330" fill="none" stroke="#12b76a" stroke-width="3" />
+                        </g>
+                        <!-- compartimentos -->
+                        <g class="zona z3" stroke="#0b0b0c" stroke-width="2" stroke-dasharray="5 6">
+                            <path d="M163 120 L 160 440" />
+                            <path d="M257 120 L 260 440" />
+                        </g>
+                        <!-- ondas del sensor -->
+                        <g class="zona z0" stroke="#12b76a" stroke-width="3" fill="none" stroke-linecap="round">
+                            <path class="onda" d="M188 150 Q 210 162 232 150" />
+                            <path class="onda" d="M188 150 Q 210 162 232 150" />
+                            <path class="onda" d="M188 150 Q 210 162 232 150" />
+                        </g>
+                        <!-- tapa -->
+                        <rect x="52" y="96" width="316" height="26" rx="8" fill="#0b0b0c" />
+                        <rect x="180" y="62" width="60" height="36" rx="8" fill="#0b0b0c" />
+                        <!-- sensor -->
+                        <g class="zona z0">
+                            <rect x="186" y="122" width="48" height="20" rx="4" fill="#0b0b0c" />
+                            <circle cx="199" cy="132" r="6" fill="#656a73" />
+                            <circle cx="221" cy="132" r="6" fill="#656a73" />
+                        </g>
+                        <!-- antena LoRa -->
+                        <g class="zona z1">
+                            <path d="M228 62 L 236 20" stroke="#0b0b0c" stroke-width="4" stroke-linecap="round" />
+                            <circle cx="236" cy="18" r="5" fill="#12b76a" />
+                            <path d="M252 20 Q 262 30 252 42 M262 12 Q 278 30 262 50" fill="none" stroke="#12b76a" stroke-width="3" stroke-linecap="round" />
+                        </g>
+                        <!-- lector NFC -->
+                        <g class="zona z2">
+                            <rect x="290" y="150" width="78" height="54" rx="10" fill="#fff" stroke="#0b0b0c" stroke-width="3" />
+                            <path d="M318 164 q 10 13 0 26 M328 160 q 15 17 0 34" fill="none" stroke="#0b0b0c" stroke-width="3" stroke-linecap="round" />
+                        </g>
+                        <!-- batería -->
+                        <g class="zona z4">
+                            <rect x="74" y="64" width="62" height="30" rx="6" fill="#fff" stroke="#0b0b0c" stroke-width="3" />
+                            <rect x="136" y="72" width="6" height="14" rx="2" fill="#0b0b0c" />
+                            <rect x="80" y="70" width="38" height="18" rx="3" fill="#12b76a" />
+                        </g>
+                        <!-- cota -->
+                        <g stroke="#656a73" stroke-width="2">
+                            <path d="M384 144 L 384 326" stroke-dasharray="4 5" />
+                            <path d="M378 144 h12 M378 326 h12" />
+                        </g>
+                        <text x="392" y="240" font-family="Inter" font-size="15" font-weight="700" fill="#0b0b0c" transform="rotate(90 392 240)" text-anchor="middle">distancia → % de llenado</text>
+                    </svg>
+                    <div>
+                        <h2 class="entra">El EcoSensor se instala en contenedores que ya existen.</h2>
+                        <ul class="componentes entra" id="componentes">
+                            <li class="componente" role="button" tabindex="0" aria-pressed="false" data-i="0"><span class="ico"><span class="ms">sensors</span></span><div><h3>Sensor ultrasónico HC-SR04</h3><p>Mide la distancia a la basura. A partir del 80 % avisa que hay que recolectar.</p></div></li>
+                            <li class="componente" role="button" tabindex="0" aria-pressed="false" data-i="1"><span class="ico"><span class="ms">cell_tower</span></span><div><h3>Radio LoRa 433 MHz</h3><p>Envía los datos hasta 2 km sin depender del WiFi municipal.</p></div></li>
+                            <li class="componente" role="button" tabindex="0" aria-pressed="false" data-i="2"><span class="ico"><span class="ms">contactless</span></span><div><h3>Lector NFC PN532</h3><p>La ciudadana acerca su tarjeta antes de depositar para recibir puntos.</p></div></li>
+                            <li class="componente" role="button" tabindex="0" aria-pressed="false" data-i="3"><span class="ico"><span class="ms">view_column</span></span><div><h3>Tres compartimentos</h3><p>Orgánico, reciclable y no reciclable, para guiar la separación.</p></div></li>
+                            <li class="componente" role="button" tabindex="0" aria-pressed="false" data-i="4"><span class="ico"><span class="ms">battery_5_bar</span></span><div><h3>Batería LiPo 2,500 mAh</h3><p>De 25 a 30 días por carga con el ESP32 en bajo consumo; avisa al 20 %.</p></div></li>
+                        </ul>
+                        <div class="acciones entra">
+                            <a class="btn btn-secondary" href="prototipo-3d.html"><span class="ms">deployed_code</span>Ver en 3D y costos ($1,400 MXN)</a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 4 · Rutas -->
+            <section class="slide" data-titulo="Rutas óptimas" aria-roledescription="diapositiva">
+                <div class="dos">
+                    <div>
+                        <h2 class="entra">Menos kilómetros con la misma basura recolectada.</h2>
+                        <p class="lead entra">El dashboard visita solo los contenedores que lo necesitan y busca el orden más corto por las calles de Cuautla.</p>
+                        <ul class="cifras entra">
+                            <li><b>10–30 %</b><span>menos combustible en estudios con rutas dinámicas<span class="cita">[2]–[4]</span></span></li>
+                            <li><b>−29 %</b><span>de combustible y emisiones en un piloto IoT en Lahore<span class="cita">[2]</span></span></li>
+                            <li><b>−19 %</b><span>de CO₂ solo optimizando rutas en Dubái (preliminar)<span class="cita">[3]</span></span></li>
+                        </ul>
+                        <div class="acciones entra">
+                            <a class="btn btn-primary" href="prototipo-dashboard.html"><span class="ms">map</span>Verlo en vivo</a>
+                        </div>
+                    </div>
+                    <div class="mapa entra" role="img" aria-label="Comparación: ruta fija por todos los contenedores contra la ruta optimizada solo por los llenos">
+                        <svg viewBox="0 0 500 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                            <g stroke="#fff" stroke-width="11" stroke-linecap="round" fill="none">
+                                <path d="M-10 90 L510 70" />
+                                <path d="M-10 214 L510 236" />
+                                <path d="M-10 330 L510 312" />
+                                <path d="M80 -10 L120 410" />
+                                <path d="M250 -10 L226 410" />
+                                <path d="M400 -10 L420 410" />
+                            </g>
+                            <g stroke="#fff" stroke-width="5" fill="none">
+                                <path d="M-10 150 L510 156" />
+                                <path d="M-10 272 L510 276" />
+                                <path d="M170 -10 L170 410" />
+                                <path d="M330 -10 L318 410" />
+                            </g>
+                            <path class="fija" d="M410 72 L 330 75 L 250 82 L 170 86 L 96 88 L 104 212 L 112 332 L 228 323 L 318 318 L 416 312 L 412 235 L 410 72" fill="none" stroke="#7c8798" stroke-width="4" stroke-linejoin="round" />
+                            <path class="opt" pathLength="1" d="M410 72 L 412 235 L 318 318 L 228 323 L 236 221 L 170 218 L 172 156 L 250 82 L 410 72" fill="none" stroke="#fff" stroke-width="14" stroke-linejoin="round" stroke-linecap="round" />
+                            <path class="opt" pathLength="1" d="M410 72 L 412 235 L 318 318 L 228 323 L 236 221 L 170 218 L 172 156 L 250 82 L 410 72" fill="none" stroke="#0b0b0c" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" />
+                            <g font-family="Inter, sans-serif" font-weight="700" font-size="14">
+                                <rect x="394" y="56" width="32" height="32" rx="9" fill="#0b0b0c" stroke="#fff" stroke-width="3" />
+                                <g transform="translate(412 235)"><rect x="-32" y="-15" width="66" height="30" rx="15" fill="#e0352b" /><circle cx="-17" r="10" fill="#fff" /><text x="-17" y="5" text-anchor="middle" fill="#e0352b" font-size="12">1</text><text x="12" y="5" text-anchor="middle" fill="#fff">88%</text></g>
+                                <g transform="translate(228 323)"><rect x="-32" y="-15" width="66" height="30" rx="15" fill="#e0352b" /><circle cx="-17" r="10" fill="#fff" /><text x="-17" y="5" text-anchor="middle" fill="#e0352b" font-size="12">2</text><text x="12" y="5" text-anchor="middle" fill="#fff">92%</text></g>
+                                <g transform="translate(170 218)"><rect x="-32" y="-15" width="66" height="30" rx="15" fill="#fff" /><circle cx="-17" r="10" fill="#0b0b0c" /><text x="-17" y="5" text-anchor="middle" fill="#fff" font-size="12">3</text><text x="12" y="5" text-anchor="middle" fill="#0b0b0c">68%</text></g>
+                                <g transform="translate(250 82)"><rect x="-32" y="-15" width="66" height="30" rx="15" fill="#fff" /><circle cx="-17" r="10" fill="#0b0b0c" /><text x="-17" y="5" text-anchor="middle" fill="#fff" font-size="12">4</text><text x="12" y="5" text-anchor="middle" fill="#0b0b0c">72%</text></g>
+                                <g transform="translate(96 88)"><rect x="-30" y="-15" width="62" height="30" rx="15" fill="#fff" /><circle cx="-15" r="6" fill="#12b76a" /><text x="10" y="5" text-anchor="middle" fill="#0b0b0c">35%</text></g>
+                                <g transform="translate(112 332)"><rect x="-30" y="-15" width="62" height="30" rx="15" fill="#fff" /><circle cx="-15" r="6" fill="#f2a51a" /><text x="10" y="5" text-anchor="middle" fill="#0b0b0c">40%</text></g>
+                            </g>
+                            <g font-family="Inter, sans-serif" font-size="13" font-weight="600">
+                                <rect x="16" y="358" width="228" height="30" rx="15" fill="#fff" />
+                                <path d="M30 373 h22" stroke="#7c8798" stroke-width="4" stroke-dasharray="6 5" />
+                                <text x="60" y="378" fill="#3a3d43">Ruta fija</text>
+                                <path d="M130 373 h22" stroke="#0b0b0c" stroke-width="6" stroke-linecap="round" />
+                                <text x="160" y="378" fill="#0b0b0c">Optimizada</text>
+                            </g>
+                        </svg>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 5 · Puntos -->
+            <section class="slide" data-titulo="Puntos por reciclar" aria-roledescription="diapositiva">
+                <div class="dos">
+                    <div>
+                        <h2 class="entra">Separar en casa se convierte en descuentos.</h2>
+                        <p class="lead entra">Cada depósito validado suma puntos que se canjean en comercios locales.</p>
+                        <ul class="reglas entra" style="margin-top:1.4em">
+                            <li><b>5</b>puntos por residuo general</li>
+                            <li><b>15</b>puntos por reciclable separado</li>
+                            <li><b>+50</b>por una racha de 7 días</li>
+                            <li><b>+200</b>al llegar a 10 kg reciclados</li>
+                        </ul>
+                        <p class="nota entra"><b>Canjes:</b> 500 pts = 10 % en tienda local · 800 pts = 50 MB de datos · 2,000 pts = descuento en el pago del agua.</p>
+                    </div>
+                    <div>
+                        <h3 class="entra" style="font-size:var(--t-lead);margin-bottom:.4em">Cómo evitamos que se hagan trampas</h3>
+                        <ol class="antifraude entra">
+                            <li><span class="ico"><span class="ms">contactless</span></span><div><h3>Escanea su tarjeta</h3><p>Tiene 30 segundos para abrir la tapa.</p></div></li>
+                            <li><span class="ico"><span class="ms">door_open</span></span><div><h3>El sensor de tapa confirma la apertura</h3><p>Un interruptor magnético detecta que se abrió y se cerró.</p></div></li>
+                            <li class="clave"><span class="ico"><span class="ms">trending_up</span></span><div><h3>El nivel tiene que subir</h3><p>Si el ultrasónico no registra residuo nuevo, son 0 puntos.</p></div></li>
+                            <li><span class="ico"><span class="ms">event_repeat</span></span><div><h3>Máximo 10 depósitos al día</h3><p>El bono de reciclable se valida por muestreo del personal; separar mal resta puntos.</p></div></li>
+                        </ol>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 6 · Negocio -->
+            <section class="slide" data-titulo="Modelo de negocio" aria-roledescription="diapositiva">
+                <div>
+                    <h2 class="entra">Cuatro fuentes de ingreso, una de ellas recurrente desde el primer mes.</h2>
+                    <ul class="ingresos entra">
+                        <li><span>Licencia del dashboard</span><b>$1,500/mes</b>
+                            <p>Por municipio. Margen aproximado de 85 %.</p>
+                        </li>
+                        <li><span>Hardware</span><b>$2,500/unidad</b>
+                            <p>Cuesta $1,400 MXN fabricarlo: margen de 44 %.</p>
+                        </li>
+                        <li><span>Comisión por canje</span><b>15 %</b>
+                            <p>Por cada canje en un comercio patrocinador.</p>
+                        </li>
+                        <li><span>Datos y reportes</span><b>$2K–5K</b>
+                            <p>Métricas anonimizadas para gobierno y logística.</p>
+                        </li>
+                    </ul>
+                    <div class="resumen-negocio entra">
+                        <div><b>$1,400</b>costo de hardware por EcoSensor (MXN)</div>
+                        <div><b>$83,600</b>ingreso estimado del año 1 (MXN)</div>
+                        <div><b>10 meses</b>para recuperar la inversión</div>
+                        <div><b>2</b>municipios para el punto de equilibrio</div>
+                    </div>
+                    <p class="pie-fuente entra">Proyecciones del equipo. Fase 1: prototipo virtual en simulador, TecNM Morelos.</p>
+                </div>
+            </section>
+
+            <!-- 7 · Sustentabilidad -->
+            <section class="slide" data-titulo="Sustentabilidad" aria-roledescription="diapositiva">
+                <div>
+                    <h2 class="entra">Sustentable en tres dimensiones, y también el propio dispositivo.</h2>
+                    <ul class="dimensiones entra">
+                        <li><span class="ms">eco</span>
+                            <h3>Ambiental</h3>
+                            <p>Menos kilómetros, diésel y CO₂. Más residuos separados que sí se aprovechan.</p>
+                        </li>
+                        <li><span class="ms">diversity_3</span>
+                            <h3>Social</h3>
+                            <p>Incentivos para separar en casa. Calles limpias y contenedores que no se desbordan.</p>
+                        </li>
+                        <li><span class="ms">savings</span>
+                            <h3>Económica</h3>
+                            <p>El municipio ahorra combustible y horas de trabajo; los comercios locales ganan clientes.</p>
+                        </li>
+                    </ul>
+                    <p class="ciclo-titulo entra">Ciclo de vida: que la solución no genere su propio problema</p>
+                    <ol class="ciclo entra">
+                        <li><strong><span class="ms">inventory_2</span>Materiales</strong>Se monta en contenedores existentes. Soportes impresos en plástico reciclado.</li>
+                        <li><strong><span class="ms">bolt</span>Uso</strong>El ESP32 duerme y mide cada 15 minutos; abrir la tapa lo despierta.</li>
+                        <li><strong><span class="ms">build</span>Reparación</strong>Diseño modular con conectores: se cambia solo la pieza dañada.</li>
+                        <li><strong><span class="ms">recycling</span>Fin de vida</strong>Baterías y placas van a acopio autorizado, con plan de manejo (LGPGIR).</li>
+                    </ol>
+                    <p class="ods entra">Alineado con los ODS 11 (ciudades sostenibles), 12 (producción y consumo responsables) y 13 (acción por el clima).<span class="cita">[5]</span></p>
+                </div>
+            </section>
+
+            <!-- 8 · Fuentes -->
+            <section class="slide" data-titulo="Fuentes" aria-roledescription="diapositiva">
+                <div>
+                    <h2 class="entra">Fuentes y supuestos</h2>
+                    <ol class="fuentes entra">
+                        <li><b>[1]</b><span>SEMARNAT (2020). <i>Diagnóstico Básico para la Gestión Integral de los Residuos (DBGIR) 2020.</i> 120,128 t/día de residuos sólidos urbanos (≈ 44 millones t/año). Composición: 46.42 % orgánico aprovechable, 31.56 % potencialmente reciclable, 22.03 % otros.</span></li>
+                        <li><b>[2]</b><span>PLoS ONE (2024). Piloto de contenedores IoT con sensor ultrasónico y rutas dinámicas en 10 zonas de Lahore, Pakistán: −29 % de combustible y emisiones, +32 % de eficiencia de ruta.</span></li>
+                        <li><b>[3]</b><span>ISPRS Archives XLVIII-G (2025). Dubái: −19.1 % de CO₂ solo con optimización de rutas (resultados preliminares).</span></li>
+                        <li><b>[4]</b><span>Kuzhin et al. (2024). Optimización de rutas basada en datos: −25 % de distancia y −10 % de combustible.</span></li>
+                        <li><b>[5]</b><span>Ley General para la Prevención y Gestión Integral de los Residuos (LGPGIR); Ley General de Cambio Climático; Agenda 2030 de la ONU (ODS 11, 12 y 13).</span></li>
+                    </ol>
+                    <p class="supuestos entra"><b>Supuestos:</b> en el dashboard, el contenedor de Av. Emiliano Zapata recibe datos en vivo de un ESP32 simulado en Wokwi; los otros cinco y el perfil ciudadano son <b>datos simulados</b>. Las distancias vienen de OSRM sobre OpenStreetMap. Consumo del camión: 0.4 L de diésel por km; 2.68 kg de CO₂ por litro. Equivalencia de un auto: ≈ 0.18 kg de CO₂ por km. Precios de componentes: tiendas de electrónica en México, 2026.</p>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <nav class="barra" aria-label="Navegación de la presentación">
+        <a class="volver" href="../index.html"><span class="ms">arrow_back</span><span>Inicio</span></a>
+        <div class="titulo-actual" aria-live="polite" id="titulo-actual"></div>
+        <div class="progreso" id="progreso"></div>
+        <div class="flechas">
+            <button class="flecha" id="ant" aria-label="Diapositiva anterior"><span class="ms">arrow_back</span></button>
+            <button class="flecha sig" id="sig" aria-label="Diapositiva siguiente"><span class="ms">arrow_forward</span></button>
+        </div>
+    </nav>
+
+    <script>
+        const slides = [...document.querySelectorAll('.slide')];
+        const pista = document.getElementById('pista');
+        let actual = 0;
+
+        const prog = document.getElementById('progreso');
+        slides.forEach((s, i) => {
+            const b = document.createElement('button');
+            b.setAttribute('aria-label', `${i + 1}. ${s.dataset.titulo}`);
+            b.title = s.dataset.titulo;
+            b.onclick = () => ir(i);
+            prog.appendChild(b);
+        });
+
+        function ir(i) {
+            actual = Math.max(0, Math.min(slides.length - 1, i));
+            pista.style.transform = `translateX(-${actual * 100}%)`;
+            slides.forEach((s, k) => {
+                s.classList.toggle('activa', k === actual);
+                s.setAttribute('aria-hidden', String(k !== actual));
+            });
+            [...prog.children].forEach((b, k) => {
+                b.classList.toggle('visto', k < actual);
+                if (k === actual) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+            });
+            document.getElementById('titulo-actual').innerHTML = `${slides[actual].dataset.titulo} <span>${actual + 1}/${slides.length}</span>`;
+            document.getElementById('ant').disabled = actual === 0;
+            document.getElementById('sig').disabled = actual === slides.length - 1;
+            slides[actual].scrollTop = 0;
+            history.replaceState(null, '', '#' + (actual + 1));
+        }
+        document.getElementById('ant').onclick = () => ir(actual - 1);
+        document.getElementById('sig').onclick = () => ir(actual + 1);
+        addEventListener('keydown', e => {
+            if (e.target.closest('input, textarea')) return;
+            if (['ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); ir(actual + 1); }
+            else if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); ir(actual - 1); }
+            else if (e.key === 'Home') ir(0);
+            else if (e.key === 'End') ir(slides.length - 1);
+        });
+        // Deslizar con el dedo
+        let x0 = null, y0 = null;
+        pista.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+        pista.addEventListener('touchend', e => {
+            if (x0 === null) return;
+            const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+            if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) ir(actual + (dx < 0 ? 1 : -1));
+            x0 = null;
+        });
+
+        // Componentes del EcoSensor: resaltan su parte en el corte
+        const corte = document.getElementById('corte');
+        document.querySelectorAll('.componente').forEach(c => {
+            const activar = () => {
+                const ya = c.getAttribute('aria-pressed') === 'true';
+                document.querySelectorAll('.componente').forEach(x => x.setAttribute('aria-pressed', 'false'));
+                if (ya) corte.removeAttribute('data-foco');
+                else { c.setAttribute('aria-pressed', 'true'); corte.dataset.foco = c.dataset.i; }
+            };
+            c.onclick = activar;
+            c.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); activar(); } };
+        });
+
+        ir(Math.max(0, (parseInt(location.hash.slice(1), 10) || 1) - 1));
+    </script>
 </body>
+
 </html>
