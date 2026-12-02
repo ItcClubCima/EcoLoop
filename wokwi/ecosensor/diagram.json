@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "author": "Equipo EcoLoop, ITC Club CIMA",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "board-esp32-devkit-c-v4", "id": "esp", "top": 0, "left": 0, "attrs": {} },
+    { "type": "wokwi-hcsr04", "id": "ultrasonico", "top": -172.5, "left": -129.5, "attrs": { "distance": "90" } },
+    { "type": "board-ssd1306", "id": "oled", "top": -112.06, "left": 172.03, "attrs": { "i2cAddress": "0x3c" } },
+    { "type": "wokwi-slide-switch", "id": "tapa", "top": 33.2, "left": -186.9, "attrs": {} },
+    { "type": "wokwi-pushbutton", "id": "nfc", "top": 121.4, "left": -211.2, "attrs": { "color": "blue", "label": "NFC" } },
+    { "type": "wokwi-potentiometer", "id": "bateria", "top": 200.3, "left": -202.6, "attrs": { "value": "800" } },
+    { "type": "wokwi-led", "id": "led_verde", "top": 34.8, "left": 253.4, "attrs": { "color": "green" } },
+    { "type": "wokwi-led", "id": "led_amarillo", "top": 34.8, "left": 291.8, "attrs": { "color": "yellow" } },
+    { "type": "wokwi-led", "id": "led_rojo", "top": 34.8, "left": 330.2, "attrs": { "color": "red" } },
+    { "type": "wokwi-resistor", "id": "r_verde", "top": 128.75, "left": 230.4, "rotate": 90, "attrs": { "value": "220" } },
+    { "type": "wokwi-resistor", "id": "r_amarillo", "top": 128.75, "left": 268.8, "rotate": 90, "attrs": { "value": "220" } },
+    { "type": "wokwi-resistor", "id": "r_rojo", "top": 128.75, "left": 307.2, "rotate": 90, "attrs": { "value": "220" } },
+    { "type": "wokwi-buzzer", "id": "buzzer", "top": 194.4, "left": 251.4, "attrs": { "volume": "0.2" } },
+    { "type": "wokwi-text", "id": "txt_sensor", "top": -201.6, "left": -124.8, "attrs": { "text": "Nivel de llenado (HC-SR04)" } },
+    { "type": "wokwi-text", "id": "txt_tapa", "top": 9.6, "left": -201.6, "attrs": { "text": "Tapa (reed)" } },
+    { "type": "wokwi-text", "id": "txt_nfc", "top": 96, "left": -211.2, "attrs": { "text": "Tarjeta NFC" } },
+    { "type": "wokwi-text", "id": "txt_bat", "top": 176.4, "left": -211.2, "attrs": { "text": "Bateria LiPo" } },
+    { "type": "wokwi-text", "id": "txt_leds", "top": 9.6, "left": 254.4, "attrs": { "text": "Semaforo" } }
+  ],
+  "connections": [
+    [ "esp:TX", "$serialMonitor:RX", "", [] ],
+    [ "esp:RX", "$serialMonitor:TX", "", [] ],
+
+    [ "ultrasonico:VCC", "esp:5V", "red", [] ],
+    [ "ultrasonico:GND", "esp:GND.1", "black", [] ],
+    [ "ultrasonico:TRIG", "esp:5", "green", [] ],
+    [ "ultrasonico:ECHO", "esp:18", "orange", [] ],
+
+    [ "oled:VCC", "esp:3V3", "red", [] ],
+    [ "oled:GND", "esp:GND.2", "black", [] ],
+    [ "oled:SDA", "esp:21", "blue", [] ],
+    [ "oled:SCL", "esp:22", "purple", [] ],
+
+    [ "tapa:2", "esp:4", "gold", [] ],
+    [ "tapa:3", "esp:GND.1", "black", [] ],
+
+    [ "nfc:1.r", "esp:19", "cyan", [] ],
+    [ "nfc:2.r", "esp:GND.1", "black", [] ],
+
+    [ "bateria:VCC", "esp:3V3", "red", [] ],
+    [ "bateria:GND", "esp:GND.1", "black", [] ],
+    [ "bateria:SIG", "esp:34", "yellow", [] ],
+
+    [ "esp:25", "r_verde:1", "green", [] ],
+    [ "r_verde:2", "led_verde:A", "green", [] ],
+    [ "esp:26", "r_amarillo:1", "gold", [] ],
+    [ "r_amarillo:2", "led_amarillo:A", "gold", [] ],
+    [ "esp:27", "r_rojo:1", "red", [] ],
+    [ "r_rojo:2", "led_rojo:A", "red", [] ],
+    [ "led_verde:C", "esp:GND.3", "black", [] ],
+    [ "led_amarillo:C", "esp:GND.3", "black", [] ],
+    [ "led_rojo:C", "esp:GND.3", "black", [] ],
+
+    [ "esp:13", "buzzer:2", "magenta", [] ],
+    [ "buzzer:1", "esp:GND.3", "black", [] ]
+  ],
+  "dependencies": {}
+}

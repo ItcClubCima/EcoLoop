@@ -24,6 +24,12 @@ EcoLoop/
 │   ├── prototipo-dashboard.html        Dashboard municipal + app ciudadana
 │   ├── prototipo-3d.html               Sketch tecnico 3D, fases del proyecto
 │   └── pitch-interactivo.html          Pitch interactivo del proyecto
+├── wokwi/
+│   └── ecosensor/                      Simulacion del bote inteligente (ESP32) en Wokwi
+│       ├── sketch.ino                  Programa del ESP32
+│       ├── diagram.json                Circuito
+│       ├── libraries.txt               Librerias
+│       └── README.md                   Como abrirlo y guion de demostracion
 └── recursos/
     └── imagenes/
         ├── arquitectura-hardware.png   Diagrama de arquitectura de hardware
@@ -37,6 +43,7 @@ EcoLoop/
 | paginas/prototipo-dashboard.html | Prototipo de alta fidelidad. Panel municipal (mapa de contenedores, rutas, reportes) y vista ciudadana (puntos, historial de reciclaje). |
 | paginas/prototipo-3d.html | Sketch tecnico en 3D que muestra las fases del proyecto. |
 | paginas/pitch-interactivo.html | Presentacion interactiva del proyecto: bote inteligente 3D, mapeo de rutas y sistema de puntos. |
+| wokwi/ecosensor/ | Simulacion del EcoSensor en Wokwi: el ESP32 mide el llenado, detecta la tapa, valida depositos (antifraude) y envia el estado por MQTT. Ver su README. |
 | recursos/imagenes/arquitectura-hardware.png | Diagrama de la arquitectura de hardware del contenedor inteligente. |
 | recursos/imagenes/infografia-general.png | Infografia general que resume el proyecto (generada con apoyo de IA, NotebookLM). |
 

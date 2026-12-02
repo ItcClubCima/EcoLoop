@@ -1,0 +1,4 @@
+# Librerías que Wokwi instala automáticamente
+Adafruit SSD1306
+Adafruit GFX Library
+PubSubClient
