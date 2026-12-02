@@ -3,443 +3,894 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>EcoLoop · InnovaTecNM 2026 — Repositorio de Evidencias</title>
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%231A4731'/%3E%3Cpath d='M16 6C10.5 6 6 10.5 6 16s4.5 10 10 10 10-4.5 10-10S21.5 6 16 6zm0 2c1.8 0 3.4.6 4.8 1.6L10.6 19.8C9.2 18.2 8.4 16.2 8.4 14c0-4.2 3.4-6 7.6-6zm0 16c-1.8 0-3.4-.6-4.8-1.6l10.2-10.2c1.4 1.6 2.2 3.6 2.2 5.8 0 4.2-3.4 6-7.6 6z' fill='%2352B788' opacity='.9'/%3E%3Cpath d='M14 11l4 5-4 5' stroke='%2395D5B2' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>EcoLoop · InnovaTecNM 2026 · Repositorio de evidencias</title>
+    <meta name="description" content="EcoLoop: contenedores con sensor, rutas de recolección optimizadas y puntos por reciclar. Proyecto para InnovaTecNM 2026, Cuautla, Morelos.">
+    <meta name="theme-color" content="#ffffff">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230b0b0c'/%3E%3Cg fill='none' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M10 9.6a8.7 8.7 0 0 1 14.5 4.1' stroke='%23fff'/%3E%3Cpath d='M22 22.4A8.7 8.7 0 0 1 7.5 18.3' stroke='%23fff'/%3E%3Cpath d='M24.8 8.7v5.2h-5.2' stroke='%2312b76a'/%3E%3Cpath d='M7.2 23.3v-5.2h5.2' stroke='%2312b76a'/%3E%3C/g%3E%3C/svg%3E">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..24,500,0..1,0&display=block">
     <style>
+        :root {
+            --ink: #0b0b0c;
+            --ink-2: #3a3d43;
+            --ink-3: #656a73;
+            --line: #e8e9ec;
+            --surface: #ffffff;
+            --surface-2: #f3f4f6;
+            --surface-3: #e9ebee;
+            --green: #0a7f49;
+            --green-fill: #12b76a;
+            --green-soft: #e3f6ec;
+            --shadow: 0 10px 30px rgba(12, 16, 24, .16), 0 2px 6px rgba(12, 16, 24, .08);
+            --ease: cubic-bezier(.16, 1, .3, 1);
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+        }
+
         body {
-            font-family: 'Inter', sans-serif;
-            background-color: #ffffff;
-            color: #111827;
+            margin: 0;
+            font: 400 16px/1.5 'Inter', system-ui, sans-serif;
+            color: var(--ink);
+            background: var(--surface);
+            -webkit-font-smoothing: antialiased;
+            font-feature-settings: 'cv11';
         }
 
-        .modal-fade {
-            transition: opacity 0.3s ease;
+        ::selection {
+            background: color-mix(in srgb, var(--green-fill) 30%, transparent);
         }
 
-        /* ═══════════════════════════════════════════════════════
-           FULL RESPONSIVE CSS — ALL DEVICES
-           ═══════════════════════════════════════════════════════ */
+        :focus-visible {
+            outline: 2px solid var(--green-fill);
+            outline-offset: 3px;
+        }
 
-        /* ── Safe-area insets for iPhones with notch / Dynamic Island ── */
-        @supports (padding: env(safe-area-inset-top)) {
-            header {
-                padding-top: calc(6rem + env(safe-area-inset-top));
-            }
-            footer {
-                padding-bottom: calc(2rem + env(safe-area-inset-bottom));
-            }
-            #visor-modal > div:first-child {
-                padding-top: calc(1.5rem + env(safe-area-inset-top));
-                padding-left: calc(1.5rem + env(safe-area-inset-left));
-                padding-right: calc(1.5rem + env(safe-area-inset-right));
-            }
-            #visor-modal > div:last-child {
-                padding-left: calc(1rem + env(safe-area-inset-left));
-                padding-right: calc(1rem + env(safe-area-inset-right));
-                padding-bottom: calc(1rem + env(safe-area-inset-bottom));
+        a {
+            color: inherit;
+        }
+
+        button {
+            font: inherit;
+            color: inherit;
+        }
+
+        .ms {
+            font-family: 'Material Symbols Rounded';
+            font-weight: 500;
+            font-size: 22px;
+            line-height: 1;
+            font-variation-settings: 'FILL' 0, 'opsz' 24;
+            display: inline-block;
+            user-select: none;
+            flex-shrink: 0;
+        }
+
+        .ms.fill {
+            font-variation-settings: 'FILL' 1, 'opsz' 24;
+        }
+
+        .envoltura {
+            width: min(1080px, 100% - 48px);
+            margin-inline: auto;
+        }
+
+        /* ───────── Barra superior ───────── */
+        .barra-sup {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 20px 0;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+        }
+
+        .brand-mark {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: #0b0b0c;
+            display: grid;
+            place-items: center;
+        }
+
+        .brand-mark svg {
+            width: 23px;
+            height: 23px;
+        }
+
+        .brand strong {
+            font-size: 19px;
+            font-weight: 800;
+            letter-spacing: -.02em;
+        }
+
+        .barra-sup nav {
+            display: flex;
+            gap: 4px;
+        }
+
+        .barra-sup nav a {
+            padding: 8px 14px;
+            border-radius: 999px;
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none;
+            color: var(--ink-2);
+            transition: background .2s var(--ease), color .2s var(--ease);
+        }
+
+        .barra-sup nav a:hover {
+            background: var(--surface-2);
+            color: var(--ink);
+        }
+
+        /* ───────── Portada ───────── */
+        .portada {
+            display: grid;
+            grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+            gap: 56px;
+            align-items: center;
+            padding: 48px 0 72px;
+        }
+
+        .portada h1 {
+            margin: 0;
+            font-size: clamp(40px, 5.4vw, 64px);
+            line-height: 1.02;
+            letter-spacing: -.032em;
+            font-weight: 800;
+            text-wrap: balance;
+        }
+
+        .portada h1 em {
+            font-style: normal;
+            color: var(--green);
+        }
+
+        .portada p.lead {
+            margin: 20px 0 0;
+            font-size: 19px;
+            line-height: 1.55;
+            color: var(--ink-2);
+            max-width: 34em;
+        }
+
+        .acciones {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 32px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            min-height: 54px;
+            padding: 0 24px;
+            border-radius: 14px;
+            font-size: 16px;
+            font-weight: 700;
+            letter-spacing: -.01em;
+            text-decoration: none;
+            border: 0;
+            cursor: pointer;
+            transition: transform .12s var(--ease), background .2s var(--ease);
+        }
+
+        .btn:active {
+            transform: scale(.98);
+        }
+
+        .btn-primary {
+            background: var(--ink);
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            background: #26282c;
+        }
+
+        .btn-secondary {
+            background: var(--surface-2);
+        }
+
+        .btn-secondary:hover {
+            background: var(--surface-3);
+        }
+
+        .contexto {
+            margin: 28px 0 0;
+            font-size: 14px;
+            color: var(--ink-3);
+        }
+
+        /* Vista previa: una ruta dibujada, no una captura */
+        .vista {
+            position: relative;
+            aspect-ratio: 1 / 1;
+            border-radius: 24px;
+            background: #eceef1;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            text-decoration: none;
+            display: block;
+        }
+
+        .vista svg {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        .vista .trazo {
+            stroke-dasharray: 1;
+            stroke-dashoffset: 1;
+            animation: dibujar 4.5s var(--ease) .4s forwards;
+        }
+
+        @keyframes dibujar {
+            to {
+                stroke-dashoffset: 0;
             }
         }
 
-        /* ── Reduce motion for accessibility ── */
-        @media (prefers-reduced-motion: reduce) {
-            *, *::before, *::after {
-                animation-duration: 0.01ms !important;
-                animation-iteration-count: 1 !important;
-                transition-duration: 0.01ms !important;
+        .vista .tarjeta {
+            position: absolute;
+            left: 20px;
+            right: 20px;
+            bottom: 20px;
+            background: #fff;
+            border-radius: 18px;
+            padding: 16px 18px;
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            transition: transform .3s var(--ease);
+        }
+
+        .vista:hover .tarjeta {
+            transform: translateY(-4px);
+        }
+
+        .vista .tarjeta .km {
+            font-size: 30px;
+            font-weight: 800;
+            letter-spacing: -.04em;
+            line-height: 1;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+
+        .vista .tarjeta small {
+            display: block;
+            font-size: 13px;
+            color: var(--ink-3);
+        }
+
+        .vista .tarjeta .ahorro {
+            margin-left: auto;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 5px 11px 5px 7px;
+            border-radius: 999px;
+            background: var(--green-soft);
+            color: var(--green);
+            font-size: 14px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .vista .tarjeta .ahorro .ms {
+            font-size: 18px;
+        }
+
+        /* ───────── Cómo funciona ───────── */
+        section {
+            padding: 64px 0;
+            border-top: 1px solid var(--line);
+        }
+
+        h2 {
+            margin: 0;
+            font-size: clamp(28px, 3vw, 36px);
+            letter-spacing: -.025em;
+            line-height: 1.1;
+            font-weight: 800;
+        }
+
+        .intro {
+            margin: 12px 0 0;
+            font-size: 17px;
+            color: var(--ink-2);
+            max-width: 40em;
+        }
+
+        .cadena {
+            list-style: none;
+            margin: 36px 0 0;
+            padding: 0;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0;
+            counter-reset: paso;
+        }
+
+        .cadena li {
+            position: relative;
+            padding: 0 24px 0 0;
+        }
+
+        .cadena li::before {
+            counter-increment: paso;
+            content: counter(paso);
+            display: grid;
+            place-items: center;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--ink);
+            color: #fff;
+            font-weight: 700;
+            font-size: 15px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .cadena li:last-child::before {
+            background: var(--green-fill);
+        }
+
+        .cadena li:not(:last-child)::after {
+            content: '';
+            position: absolute;
+            top: 17px;
+            left: 36px;
+            right: 0;
+            height: 2px;
+            background: var(--line);
+        }
+
+        .cadena h3 {
+            margin: 16px 0 6px;
+            font-size: 17px;
+            letter-spacing: -.01em;
+        }
+
+        .cadena p {
+            margin: 0;
+            font-size: 15px;
+            color: var(--ink-2);
+        }
+
+        /* ───────── Evidencias ───────── */
+        .evidencias {
+            list-style: none;
+            margin: 28px 0 0;
+            padding: 0;
+        }
+
+        .evidencia {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            width: 100%;
+            padding: 18px 16px;
+            margin: 0 -16px;
+            width: calc(100% + 32px);
+            border: 0;
+            background: none;
+            border-radius: 16px;
+            text-align: left;
+            text-decoration: none;
+            cursor: pointer;
+            transition: background .2s var(--ease);
+        }
+
+        .evidencias li+li {
+            border-top: 1px solid var(--line);
+        }
+
+        .evidencia:hover {
+            background: var(--surface-2);
+        }
+
+        .evidencia .ico {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            background: var(--surface-2);
+            display: grid;
+            place-items: center;
+            transition: background .2s var(--ease), color .2s var(--ease);
+        }
+
+        .evidencia:hover .ico {
+            background: var(--ink);
+            color: #fff;
+        }
+
+        .evidencia .txt {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .evidencia strong {
+            display: block;
+            font-size: 17px;
+            font-weight: 700;
+            letter-spacing: -.01em;
+        }
+
+        .evidencia span.desc {
+            display: block;
+            font-size: 14px;
+            color: var(--ink-3);
+        }
+
+        .evidencia .ir {
+            color: var(--ink-3);
+            transition: transform .25s var(--ease), color .2s;
+        }
+
+        .evidencia:hover .ir {
+            transform: translateX(4px);
+            color: var(--ink);
+        }
+
+        .etiqueta {
+            display: inline-block;
+            margin-left: 8px;
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: var(--green-soft);
+            color: var(--green);
+            font-size: 12px;
+            font-weight: 700;
+            vertical-align: 2px;
+        }
+
+        /* ───────── Demo en vivo ───────── */
+        .demo {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+            gap: 48px;
+            align-items: start;
+        }
+
+        .pasos {
+            margin: 0;
+            padding: 0;
+            list-style: none;
+            display: grid;
+            gap: 14px;
+        }
+
+        .pasos li {
+            display: flex;
+            gap: 14px;
+            padding: 16px 18px;
+            border-radius: 16px;
+            background: var(--surface-2);
+            font-size: 15px;
+            color: var(--ink-2);
+        }
+
+        .pasos li .ms {
+            color: var(--green);
+        }
+
+        .pasos b {
+            color: var(--ink);
+        }
+
+        code {
+            font: 500 13px/1.4 ui-monospace, 'SF Mono', Menlo, monospace;
+            background: var(--surface-3);
+            padding: 2px 6px;
+            border-radius: 6px;
+        }
+
+        /* ───────── Pie ───────── */
+        footer {
+            border-top: 1px solid var(--line);
+            padding: 32px 0 48px;
+            font-size: 14px;
+            color: var(--ink-3);
+        }
+
+        footer .envoltura {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        footer a {
+            font-weight: 600;
+            color: var(--ink-2);
+        }
+
+        /* ───────── Visor de imágenes ───────── */
+        dialog {
+            width: min(1200px, 100vw - 32px);
+            height: min(92vh, 100dvh - 32px);
+            max-width: none;
+            max-height: none;
+            padding: 0;
+            border: 0;
+            border-radius: 20px;
+            background: var(--surface);
+            box-shadow: var(--shadow);
+            color: var(--ink);
+        }
+
+        dialog[open] {
+            display: flex;
+            flex-direction: column;
+            animation: abrir .3s var(--ease);
+        }
+
+        dialog::backdrop {
+            background: rgba(11, 11, 12, .55);
+        }
+
+        @keyframes abrir {
+            from {
+                opacity: 0;
+                transform: translateY(12px) scale(.98);
             }
         }
 
-        /* ── Touch devices: larger tap targets ── */
-        @media (hover: none) and (pointer: coarse) {
-            #lista-evidencias li {
-                min-height: 56px;
-                padding-top: 16px;
-                padding-bottom: 16px;
+        .visor-cab {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 14px 14px 22px;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .visor-cab h3 {
+            margin: 0;
+            flex: 1;
+            min-width: 0;
+            font-size: 16px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .icono-btn {
+            width: 44px;
+            height: 44px;
+            display: grid;
+            place-items: center;
+            border-radius: 12px;
+            border: 0;
+            background: var(--surface-2);
+            cursor: pointer;
+            text-decoration: none;
+            transition: background .2s var(--ease);
+        }
+
+        .icono-btn:hover {
+            background: var(--surface-3);
+        }
+
+        .visor-cuerpo {
+            flex: 1;
+            min-height: 0;
+            overflow: auto;
+            display: grid;
+            place-items: center;
+            padding: 20px;
+            background: var(--surface-2);
+        }
+
+        .visor-cuerpo img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+        }
+
+        /* ───────── Responsivo ───────── */
+        @media (max-width: 860px) {
+            .portada {
+                grid-template-columns: 1fr;
+                gap: 36px;
+                padding-top: 24px;
             }
-            #visor-modal button,
-            #visor-modal a {
-                min-height: 44px;
-                min-width: 44px;
-                display: inline-flex;
-                align-items: center;
+
+            .vista {
+                aspect-ratio: 1 / 1;
+                max-width: 520px;
+            }
+
+            .cadena {
+                grid-template-columns: 1fr 1fr;
+                row-gap: 32px;
+            }
+
+            .cadena li:nth-child(2)::after {
+                display: none;
+            }
+
+            .demo {
+                grid-template-columns: 1fr;
+                gap: 28px;
+            }
+
+            .barra-sup nav a:not(:last-child) {
+                display: none;
+            }
+        }
+
+        @media (max-width: 520px) {
+            .envoltura {
+                width: calc(100% - 32px);
+            }
+
+            .cadena {
+                grid-template-columns: 1fr;
+            }
+
+            .cadena li::after {
+                display: none;
+            }
+
+            .btn {
+                width: 100%;
                 justify-content: center;
             }
-        }
 
-        /* ═══════════════════════════════════════
-           TABLET PORTRAIT & BELOW  (≤768px)
-           ═══════════════════════════════════════ */
-        @media (max-width: 768px) {
-            header {
-                padding-top: 4rem;
-                padding-bottom: 2rem;
+            .evidencia .ir {
+                display: none;
             }
-            header h1 {
-                font-size: 2rem;
-            }
-            /* Modal header: stack on mobile */
-            #visor-modal > div:first-child {
-                padding: 1rem 1rem 0.75rem;
+
+            .vista .tarjeta {
+                left: 12px;
+                right: 12px;
+                bottom: 12px;
                 flex-wrap: wrap;
-                gap: 8px;
+                gap: 8px 14px;
             }
-            #visor-modal > div:first-child h3 {
-                font-size: 0.9rem;
-                flex: 1;
-                min-width: 0;
-                overflow: hidden;
-                text-overflow: ellipsis;
-                white-space: nowrap;
+
+            .vista .tarjeta small {
+                display: none;
             }
-            /* Modal content area */
-            #visor-modal > div:last-child {
-                padding: 0.5rem;
+
+            .vista .tarjeta .km {
+                font-size: 24px;
             }
         }
 
-        /* ═══════════════════════════════════════
-           LARGE PHONE  (≤600px)
-           ═══════════════════════════════════════ */
-        @media (max-width: 600px) {
-            header {
-                padding-top: 3rem;
-                padding-bottom: 1.5rem;
-            }
-            header h1 {
-                font-size: 1.75rem;
-                letter-spacing: -0.02em;
-            }
-            header p {
-                font-size: 0.65rem;
-                letter-spacing: 0.12em;
-            }
-            header span {
-                font-size: 0.75rem;
-                padding: 2px 8px;
-            }
-            main {
-                padding-left: 1rem;
-                padding-right: 1rem;
-            }
-            #lista-evidencias li {
-                padding-top: 14px;
-                padding-bottom: 14px;
-            }
-            #lista-evidencias li span {
-                font-size: 0.875rem;
-            }
-        }
+        @media (prefers-reduced-motion: reduce) {
 
-        /* ═══════════════════════════════════════
-           STANDARD PHONE / iPHONE  (≤480px)
-           ═══════════════════════════════════════ */
-        @media (max-width: 480px) {
-            header {
-                padding-top: 2.5rem;
-                padding-bottom: 1.25rem;
+            *,
+            *::before,
+            *::after {
+                animation-duration: .01ms !important;
+                transition-duration: .01ms !important;
             }
-            header h1 {
-                font-size: 1.5rem;
-            }
-            /* Modal: full-width no border radius on small phones */
-            #visor-modal > div:first-child {
-                padding: 0.75rem;
-            }
-            #visor-modal > div:first-child h3 {
-                font-size: 0.8rem;
-            }
-            #visor-modal .text-sm {
-                font-size: 0.7rem;
-            }
-            footer {
-                padding: 1.25rem 0.5rem;
-            }
-            footer p {
-                font-size: 0.65rem;
-            }
-        }
-
-        /* ═══════════════════════════════════════
-           TINY PHONE  (< 375px)
-           iPhone SE 1st gen, Galaxy Fold folded
-           ═══════════════════════════════════════ */
-        @media (max-width: 374px) {
-            header {
-                padding-top: 2rem;
-                padding-bottom: 1rem;
-            }
-            header h1 {
-                font-size: 1.3rem;
-            }
-            header p {
-                font-size: 0.6rem;
-            }
-            header span {
-                font-size: 0.65rem;
-            }
-            main {
-                padding-left: 0.75rem;
-                padding-right: 0.75rem;
-            }
-            #lista-evidencias li {
-                margin-left: -0.5rem;
-                margin-right: -0.5rem;
-                padding-left: 0.5rem;
-                padding-right: 0.5rem;
-            }
-        }
-
-        /* ═══════════════════════════════════════
-           LANDSCAPE PHONE  (short height)
-           ═══════════════════════════════════════ */
-        @media (max-height: 500px) and (orientation: landscape) {
-            header {
-                padding-top: 1.5rem;
-                padding-bottom: 0.75rem;
-            }
-            header h1 {
-                font-size: 1.5rem;
-                margin-bottom: 0.25rem;
-            }
-            header p {
-                margin-bottom: 0.25rem;
-            }
-            main {
-                padding-bottom: 2rem;
-            }
-            /* Modal compact in landscape */
-            #visor-modal > div:first-child {
-                padding: 0.5rem 1rem;
-            }
-            footer {
-                padding: 0.5rem;
-            }
-        }
-
-        /* ═══════════════════════════════════════
-           LARGE DESKTOP  (> 1400px)
-           ═══════════════════════════════════════ */
-        @media (min-width: 1401px) {
-            header h1 {
-                font-size: 3rem;
-            }
-            header p {
-                font-size: 0.85rem;
-            }
-            #lista-evidencias li {
-                padding-top: 1.5rem;
-                padding-bottom: 1.5rem;
-            }
-            #lista-evidencias li span {
-                font-size: 1.05rem;
-            }
-        }
-
-        /* ═══════════════════════════════════════
-           HIGH DPI / RETINA
-           ═══════════════════════════════════════ */
-        @media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
-            #visor-modal .rounded-lg {
-                border-width: 0.5px;
-            }
-        }
-
-        /* ═══════════════════════════════════════
-           PRINT STYLES
-           ═══════════════════════════════════════ */
-        @media print {
-            #visor-modal { display: none !important; }
-            header { padding-top: 1rem; }
-            footer { display: none; }
-            body { background: white; }
         }
     </style>
 </head>
 
-<body class="antialiased min-h-screen flex flex-col">
-
-    <header class="pt-24 pb-12 text-center px-4">
-        <h1 class="text-4xl font-light tracking-tighter text-black mb-2">Innovatecnm</h1>
-        <p class="text-xs text-gray-400 uppercase tracking-[0.2em] mb-4">Repositorio de Evidencias</p>
-        <!-- Agregué el nombre de tu proyecto para darle identidad -->
-        <span
-            class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-sm font-medium border border-emerald-200">
-            <i data-lucide="leaf" class="w-4 h-4"></i>
-            Proyecto EcoLoop
-        </span>
+<body>
+    <header class="envoltura barra-sup">
+        <a class="brand" href="./">
+            <span class="brand-mark" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round">
+                    <path d="M7.5 7.2a6.5 6.5 0 0 1 10.9 3.1" />
+                    <path d="M16.5 16.8A6.5 6.5 0 0 1 5.6 13.7" />
+                    <path d="M18.6 6.5v3.9h-3.9" stroke="#12b76a" />
+                    <path d="M5.4 17.5v-3.9h3.9" stroke="#12b76a" />
+                </svg>
+            </span>
+            <strong>EcoLoop</strong>
+        </a>
+        <nav aria-label="Secciones">
+            <a href="#como">Cómo funciona</a>
+            <a href="#evidencias">Evidencias</a>
+            <a href="#demo">Demo en vivo</a>
+        </nav>
     </header>
 
-    <main class="flex-1 w-full max-w-2xl mx-auto px-6 pb-24">
-        <ul id="lista-evidencias" class="divide-y divide-gray-100">
-            <!-- La lista se genera automáticamente -->
-        </ul>
+    <main>
+        <div class="envoltura portada">
+            <div>
+                <h1>El camión de la basura solo va a donde <em>hace falta</em>.</h1>
+                <p class="lead">EcoLoop pone un sensor en cada contenedor de Cuautla. Cuando se llena, la ruta de recolección se recalcula por las calles reales: menos kilómetros, menos diésel, menos CO₂. Y quien recicla gana puntos.</p>
+                <div class="acciones">
+                    <a class="btn btn-primary" href="paginas/prototipo-dashboard.html"><span class="ms">map</span>Abrir el dashboard en vivo</a>
+                    <a class="btn btn-secondary" href="paginas/pitch-interactivo.html"><span class="ms">slideshow</span>Ver el pitch</a>
+                </div>
+                <p class="contexto">Proyecto para InnovaTecNM 2026 · Desarrollo Sustentable · Equipo EcoLoop, ITC Club CIMA</p>
+            </div>
+
+            <a class="vista" href="paginas/prototipo-dashboard.html" aria-label="Abrir el dashboard: ruta optimizada de recolección">
+                <svg viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                    <g stroke="#fff" stroke-width="9" stroke-linecap="round" fill="none">
+                        <path d="M-10 92 L410 70" />
+                        <path d="M-10 214 L410 240" />
+                        <path d="M60 -10 L104 410" />
+                        <path d="M232 -10 L196 410" />
+                        <path d="M330 -10 L356 410" />
+                        <path d="M-10 318 L410 300" />
+                    </g>
+                    <g stroke="#fff" stroke-width="4" fill="none" opacity=".9">
+                        <path d="M-10 150 L410 160" />
+                        <path d="M150 -10 L140 410" />
+                        <path d="M280 -10 L276 410" />
+                    </g>
+                    <path class="trazo" pathLength="1" d="M330 66 L 290 88 L 270 160 L 234 150 L 214 232 L 104 214 L 96 150 L 146 152 L 150 92 L 232 86 L 330 66" fill="none" stroke="#fff" stroke-width="12" stroke-linejoin="round" stroke-linecap="round" />
+                    <path class="trazo" pathLength="1" d="M330 66 L 290 88 L 270 160 L 234 150 L 214 232 L 104 214 L 96 150 L 146 152 L 150 92 L 232 86 L 330 66" fill="none" stroke="#0b0b0c" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" />
+                    <g font-family="Inter, sans-serif" font-weight="700" font-size="13">
+                        <g transform="translate(330 66)">
+                            <rect x="-15" y="-15" width="30" height="30" rx="9" fill="#0b0b0c" stroke="#fff" stroke-width="2.5" />
+                        </g>
+                        <g transform="translate(270 160)">
+                            <rect x="-30" y="-14" width="62" height="28" rx="14" fill="#e0352b" />
+                            <circle cx="-16" r="9" fill="#fff" /><text x="-16" y="4.5" text-anchor="middle" fill="#e0352b" font-size="11">1</text>
+                            <text x="12" y="4.5" text-anchor="middle" fill="#fff">88%</text>
+                        </g>
+                        <g transform="translate(214 232)">
+                            <rect x="-30" y="-14" width="62" height="28" rx="14" fill="#e0352b" />
+                            <circle cx="-16" r="9" fill="#fff" /><text x="-16" y="4.5" text-anchor="middle" fill="#e0352b" font-size="11">2</text>
+                            <text x="12" y="4.5" text-anchor="middle" fill="#fff">92%</text>
+                        </g>
+                        <g transform="translate(104 214)">
+                            <rect x="-30" y="-14" width="62" height="28" rx="14" fill="#fff" />
+                            <circle cx="-16" r="9" fill="#0b0b0c" /><text x="-16" y="4.5" text-anchor="middle" fill="#fff" font-size="11">3</text>
+                            <text x="12" y="4.5" text-anchor="middle" fill="#0b0b0c">68%</text>
+                        </g>
+                        <g transform="translate(150 92)">
+                            <rect x="-30" y="-14" width="62" height="28" rx="14" fill="#fff" />
+                            <circle cx="-16" r="9" fill="#0b0b0c" /><text x="-16" y="4.5" text-anchor="middle" fill="#fff" font-size="11">4</text>
+                            <text x="12" y="4.5" text-anchor="middle" fill="#0b0b0c">72%</text>
+                        </g>
+                        <g transform="translate(300 250)">
+                            <rect x="-30" y="-14" width="64" height="28" rx="14" fill="#fff" />
+                            <circle cx="-15" r="5.5" fill="#12b76a" />
+                            <text x="11" y="4.5" text-anchor="middle" fill="#0b0b0c">35%</text>
+                        </g>
+                        <g transform="translate(40 290)">
+                            <rect x="-30" y="-14" width="64" height="28" rx="14" fill="#fff" />
+                            <circle cx="-15" r="5.5" fill="#f2a51a" />
+                            <text x="11" y="4.5" text-anchor="middle" fill="#0b0b0c">40%</text>
+                        </g>
+                    </g>
+                </svg>
+                <div class="tarjeta">
+                    <div>
+                        <div class="km">4 paradas</div>
+                        <small>de 6 contenedores · solo los que pasan del 60&nbsp;%</small>
+                    </div>
+                    <span class="ahorro"><span class="ms">bolt</span>Ruta más corta</span>
+                </div>
+            </a>
+        </div>
+
+        <section id="como">
+            <div class="envoltura">
+                <h2>Cómo funciona</h2>
+                <p class="intro">Una cadena completa, de la basura que cae en el contenedor a los kilómetros que el camión deja de recorrer.</p>
+                <ol class="cadena">
+                    <li>
+                        <h3>El sensor mide</h3>
+                        <p>Un ESP32 con sensor ultrasónico mide qué tan lleno está el contenedor y detecta cuando se abre la tapa.</p>
+                    </li>
+                    <li>
+                        <h3>Envía el dato</h3>
+                        <p>Cada lectura sale por MQTT hacia el servidor del municipio y aparece en el dashboard en segundos.</p>
+                    </li>
+                    <li>
+                        <h3>Se recalcula la ruta</h3>
+                        <p>Solo entran los contenedores con 60 % o más. El orden de visita se busca por calles reales de OpenStreetMap.</p>
+                    </li>
+                    <li>
+                        <h3>Se ahorra y se premia</h3>
+                        <p>Menos kilómetros y diésel. Quien recicla gana puntos, pero solo si la tapa se abrió y el nivel subió.</p>
+                    </li>
+                </ol>
+            </div>
+        </section>
+
+        <section id="evidencias">
+            <div class="envoltura">
+                <h2>Evidencias</h2>
+                <p class="intro">Todo lo que entregamos para la evaluación.</p>
+                <ul class="evidencias" id="lista"></ul>
+            </div>
+        </section>
+
+        <section id="demo">
+            <div class="envoltura demo">
+                <div>
+                    <h2>Demo en vivo con el sensor simulado</h2>
+                    <p class="intro">El contenedor de Av. Emiliano Zapata #789 recibe datos reales de un ESP32 simulado en Wokwi. El programa es el mismo que llevaría el contenedor físico.</p>
+                    <div class="acciones">
+                        <a class="btn btn-secondary" href="https://github.com/ItcClubCima/EcoLoop/tree/main/wokwi/ecosensor"><span class="ms">memory</span>Ver el firmware y el circuito</a>
+                    </div>
+                </div>
+                <ol class="pasos">
+                    <li><span class="ms fill">play_circle</span><span>Inicia la simulación en Wokwi con <code>sketch.ino</code> y <code>diagram.json</code>.</span></li>
+                    <li><span class="ms fill">map</span><span>Abre el <b>dashboard</b> al lado. La tarjeta del sensor cambia a <b>En vivo</b>.</span></li>
+                    <li><span class="ms fill">straighten</span><span>Baja la distancia del sensor a 15 cm: el contenedor pasa a rojo y <b>la ruta se recalcula sola</b>.</span></li>
+                    <li><span class="ms fill">local_shipping</span><span>Pulsa <b>Iniciar recorrido</b>: el camión sale de la base, se detiene en cada parada y vacía los contenedores.</span></li>
+                    <li><span class="ms fill">recycling</span><span>Haz un depósito (NFC → abrir tapa → bajar distancia → cerrar): suben los puntos en la vista <b>Ciudadano</b>.</span></li>
+                </ol>
+            </div>
+        </section>
     </main>
 
-    <footer class="py-8 text-center text-xs text-gray-400">
-        <p>Innovatecnm © 2026 - EcoLoop</p>
+    <footer>
+        <div class="envoltura">
+            <span>EcoLoop · InnovaTecNM 2026 · Cuautla, Morelos</span>
+            <span>Mapas: © OpenStreetMap, Stadia Maps, OpenFreeMap · Rutas: OSRM · <a href="https://github.com/ItcClubCima/EcoLoop">Código en GitHub</a></span>
+        </div>
     </footer>
 
-    <!-- Visor Emergente -->
-    <div id="visor-modal" class="fixed inset-0 z-50 bg-white/95 backdrop-blur-sm hidden flex-col opacity-0 modal-fade">
-        <div class="flex items-center justify-between p-6 shrink-0">
-            <h3 id="modal-titulo" class="text-lg font-medium text-black">Cargando...</h3>
-            <div class="flex items-center gap-6">
-                <a id="btn-descargar" href="#" target="_blank"
-                    class="text-sm text-gray-500 hover:text-black transition-colors flex items-center gap-2">
-                    <span>Abrir original</span>
-                    <i data-lucide="external-link" class="w-4 h-4"></i>
-                </a>
-                <button onclick="cerrarVisor()" class="text-gray-500 hover:text-black transition-colors p-2 -mr-2">
-                    <i data-lucide="x" class="w-6 h-6"></i>
-                </button>
-            </div>
+    <dialog id="visor" aria-labelledby="visor-titulo">
+        <div class="visor-cab">
+            <h3 id="visor-titulo"></h3>
+            <a class="icono-btn" id="visor-abrir" href="#" target="_blank" rel="noopener" title="Abrir en una pestaña nueva" aria-label="Abrir en una pestaña nueva"><span class="ms">open_in_new</span></a>
+            <button class="icono-btn" id="visor-cerrar" title="Cerrar" aria-label="Cerrar"><span class="ms">close</span></button>
         </div>
-        <div class="flex-1 w-full max-w-6xl mx-auto p-4 md:p-6 lg:pb-10 overflow-hidden relative">
-            <div id="cargando" class="absolute inset-0 flex items-center justify-center z-0">
-                <i data-lucide="loader" class="w-6 h-6 text-gray-300 animate-spin"></i>
-            </div>
-            <div class="w-full h-full bg-gray-50 rounded-lg border border-gray-100 overflow-hidden relative z-10">
-                <iframe id="iframe-visor" class="w-full h-full hidden" frameborder="0" allowfullscreen
-                    onload="ocultarCarga()"></iframe>
-                <!-- El contenedor de imágenes ahora tiene fondo blanco para que resalten tus infografías -->
-                <div id="imagen-visor-container" class="w-full h-full hidden items-center justify-center p-4 bg-white">
-                    <img id="imagen-visor" src="" alt="Evidencia" class="max-w-full max-h-full object-contain">
-                </div>
-            </div>
-        </div>
-    </div>
+        <div class="visor-cuerpo"><img id="visor-img" alt=""></div>
+    </dialog>
 
     <script>
-        /* ====================================================================
-           CONFIGURACIÓN DE ENLACES
-           Aquí ya dejé los espacios perfectos para tus documentos e imágenes.
-           ==================================================================== */
-        const entregables = [
-            {
-                id: 'dashboard',
-                titulo: 'Prototipo — Dashboard Municipal / App Ciudadana',
-                icono: 'layout-dashboard',
-                tipo: 'link',
-                url: 'paginas/prototipo-dashboard.html'
-            },
-            {
-                id: 'fases3d',
-                titulo: 'Sketch Técnico 3D — Fases del Proyecto',
-                icono: 'box',
-                tipo: 'link',
-                url: 'paginas/prototipo-3d.html'
-            },
-            {
-                id: 'flujo',
-                titulo: 'Pitch Interactivo — EcoLoop 3D',
-                icono: 'git-merge',
-                tipo: 'link',
-                url: 'paginas/pitch-interactivo.html'
-            },
-            {
-                id: 'hardware',
-                titulo: 'Arquitectura de Hardware',
-                icono: 'cpu',
-                tipo: 'image',
-                url: 'recursos/imagenes/arquitectura-hardware.png'
-            },
-            {
-                id: 'infografia',
-                titulo: 'Infografía General (EcoLoop) — generada con apoyo de IA',
-                icono: 'layout-template',
-                tipo: 'image',
-                url: 'recursos/imagenes/infografia-general.png'
-            }
+        const ENTREGABLES = [
+            { titulo: 'Dashboard municipal y app ciudadana', desc: 'Mapa en vivo, ruta optimizada, recorrido del camión y puntos por reciclar.', icono: 'map', url: 'paginas/prototipo-dashboard.html', etiqueta: 'En vivo' },
+            { titulo: 'Pitch interactivo', desc: 'La presentación del proyecto: problema, solución, impacto y fuentes.', icono: 'slideshow', url: 'paginas/pitch-interactivo.html' },
+            { titulo: 'Sketch técnico 3D por fases', desc: 'El contenedor por dentro, componentes y costo unitario de $1,400 MXN.', icono: 'deployed_code', url: 'paginas/prototipo-3d.html' },
+            { titulo: 'Simulación del EcoSensor (Wokwi)', desc: 'Firmware del ESP32, circuito y guion de la demostración.', icono: 'memory', url: 'https://github.com/ItcClubCima/EcoLoop/tree/main/wokwi/ecosensor' },
+            { titulo: 'Arquitectura de hardware', desc: 'Diagrama de conexiones del contenedor.', icono: 'developer_board', imagen: 'recursos/imagenes/arquitectura-hardware.png' },
+            { titulo: 'Infografía general', desc: 'Resumen visual del proyecto, generado con apoyo de IA.', icono: 'article', imagen: 'recursos/imagenes/infografia-general.png' },
         ];
-        /* ==================================================================== */
 
-        function renderizarLista() {
-            const contenedor = document.getElementById('lista-evidencias');
-            contenedor.innerHTML = '';
+        const lista = document.getElementById('lista');
+        ENTREGABLES.forEach(e => {
+            const li = document.createElement('li');
+            const el = document.createElement(e.imagen ? 'button' : 'a');
+            el.className = 'evidencia';
+            if (e.imagen) el.onclick = () => abrirVisor(e);
+            else el.href = e.url;
+            el.innerHTML = `<span class="ico"><span class="ms">${e.icono}</span></span>
+                <span class="txt"><strong>${e.titulo}${e.etiqueta ? `<span class="etiqueta">${e.etiqueta}</span>` : ''}</strong><span class="desc">${e.desc}</span></span>
+                <span class="ms ir">${e.imagen ? 'zoom_in' : 'arrow_forward'}</span>`;
+            li.appendChild(el);
+            lista.appendChild(li);
+        });
 
-            entregables.forEach(item => {
-                const li = document.createElement('li');
-                li.className = "group cursor-pointer py-5 flex items-center justify-between hover:bg-gray-50 transition-colors duration-200 -mx-4 px-4 rounded-lg";
-                li.onclick = () => abrirVisor(item.id);
-
-                li.innerHTML = `
-                    <div class="flex items-center gap-4">
-                        <i data-lucide="${item.icono}" class="w-5 h-5 text-gray-400 group-hover:text-emerald-600 transition-colors"></i>
-                        <span class="text-gray-600 font-medium group-hover:text-black transition-colors">${item.titulo}</span>
-                    </div>
-                    <div class="flex items-center gap-2 text-gray-400 opacity-0 group-hover:opacity-100 transform translate-x-2 group-hover:translate-x-0 transition-all duration-300">
-                        <span class="text-xs uppercase tracking-wider">Ver</span>
-                        <i data-lucide="arrow-right" class="w-4 h-4 text-black"></i>
-                    </div>
-                `;
-                contenedor.appendChild(li);
-            });
-            lucide.createIcons();
+        const visor = document.getElementById('visor');
+        function abrirVisor(e) {
+            document.getElementById('visor-titulo').textContent = e.titulo;
+            document.getElementById('visor-abrir').href = e.imagen;
+            const img = document.getElementById('visor-img');
+            img.src = e.imagen;
+            img.alt = e.titulo;
+            visor.showModal();
         }
-
-        const modal = document.getElementById('visor-modal');
-        const iframe = document.getElementById('iframe-visor');
-        const imgContainer = document.getElementById('imagen-visor-container');
-        const img = document.getElementById('imagen-visor');
-        const cargando = document.getElementById('cargando');
-
-        function abrirVisor(id) {
-            const item = entregables.find(e => e.id === id);
-            if (!item) return;
-
-            // 'link' type: navigate directly to the page
-            if (item.tipo === 'link') {
-                window.location.href = item.url;
-                return;
-            }
-
-            document.getElementById('modal-titulo').textContent = item.titulo;
-            document.getElementById('btn-descargar').href = item.url;
-            cargando.classList.remove('hidden');
-
-            if (item.tipo === 'image') {
-                iframe.classList.add('hidden');
-                iframe.src = '';
-                imgContainer.classList.remove('hidden');
-                imgContainer.classList.add('flex');
-                img.onload = () => ocultarCarga();
-                img.src = item.url;
-            } else {
-                imgContainer.classList.add('hidden');
-                imgContainer.classList.remove('flex');
-                img.src = '';
-                iframe.classList.remove('hidden');
-                iframe.src = item.url;
-            }
-
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-            setTimeout(() => {
-                modal.classList.remove('opacity-0');
-                modal.classList.add('opacity-100');
-            }, 10);
-            document.body.style.overflow = 'hidden';
-        }
-
-        function cerrarVisor() {
-            modal.classList.remove('opacity-100');
-            modal.classList.add('opacity-0');
-            setTimeout(() => {
-                modal.classList.add('hidden');
-                modal.classList.remove('flex');
-                iframe.src = '';
-                img.src = '';
-                document.body.style.overflow = 'auto';
-            }, 300);
-        }
-
-        function ocultarCarga() { cargando.classList.add('hidden'); }
-
-        renderizarLista();
+        document.getElementById('visor-cerrar').onclick = () => visor.close();
+        visor.addEventListener('click', ev => { if (ev.target === visor) visor.close(); });
     </script>
 </body>
 
