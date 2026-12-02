@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "paginas/laboratorio-rutas.html"
+        ],
+        "createdAt": "2026-12-02T23:36:08.787Z",
+        "reason": "model triage: .grupo wraps 46px icon-only tool buttons that intentionally fill the group edge to edge (same toolbar pattern as the dashboard); no text sits against the boundary"
+      }
+    ]
+  }
+}
