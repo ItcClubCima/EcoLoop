@@ -6,7 +6,7 @@ Lenguaje visual compartido por `index.html`, `paginas/prototipo-dashboard.html`,
 
 El mapa es el producto. La sensación es la de una app de movilidad: superficies blancas flotando sobre un mapa claro, controles en negro tinta y **un solo acento verde** que significa "ahorro / hecho / en vivo". Inspirado en ese tipo de apps, sin copiar logos, nombres ni fuentes propietarias.
 
-## Color
+## Colors · color
 
 | Token | Valor | Uso |
 |---|---|---|
@@ -27,7 +27,7 @@ Tema oscuro del dashboard: se activa con la capa "Oscuro" (`data-tema="oscuro"`)
 
 Umbrales (iguales al firmware): < 40 % verde · 40–79 % ámbar · ≥ 80 % rojo. La ruta solo visita ≥ 60 %.
 
-## Tipografía
+## Typography · tipografía
 
 - **Inter** (variable 400–800), `font-feature-settings: 'cv11'`, cifras con `tabular-nums`.
 - Títulos en 800 con tracking negativo (−0.02 a −0.035 em). Cifras héroe 40–48 px en el panel; en el pitch la escala crece con la pantalla (`clamp`) para proyector.
@@ -38,16 +38,16 @@ Umbrales (iguales al firmware): < 40 % verde · 40–79 % ámbar · ≥ 80 % roj
 - Radios: 14 px botones y grupos, 16–18 px paneles y tarjetas, 22 px hoja inferior, píldoras 999 px.
 - Sombra suave de dos capas (`--shadow`) para paneles flotantes y `--shadow-sm` para controles. Sin sombras duras desplazadas, sin vidrio, sin bordes de color a la izquierda, sin degradados decorativos.
 
-## Componentes del dashboard
+## Components · componentes del dashboard
 
 - **Panel** izquierdo de 400 px con margen de 16 px (≥ 900 px de ancho). Debajo de 900 px se vuelve **hoja inferior arrastrable** (150 px / 46 % / 86 %), sin marco de teléfono.
 - **Control segmentado** Municipal / Ciudadano (tabs accesibles con flechas).
 - **Tarjeta en vivo** del EcoSensor: punto de estado (verde con latido = en vivo, ámbar = sin señal), cifra grande, barra y metadatos.
 - **Itinerario** de paradas con línea vertical; base cuadrada, paradas numeradas en círculo negro, hechas en verde con check, activa con latido.
 - **Marcadores**: píldora blanca con indicador y %, roja si ≥ 80 %, verde con "Recolectando…" durante la parada, anillo verde si es el sensor en vivo.
-- **Camión** cenital en SVG, `rotationAlignment: 'map'` y `pitchAlignment: 'map'`, gira suavizado por el lado más corto.
+- **Camión 3D**: piezas `fill-extrusion` (caja verde con costillas, cabina negra, parabrisas, llantas) generadas cada cuadro según posición y rumbo; escala con el zoom para seguir siendo visible. Sombra suave en el piso.
 - **Ruta**: casing blanco + línea con `line-gradient` (verde recorrido → tinta pendiente). Ruta fija opcional en gris punteado.
-- **Edificios 3D**: `fill-extrusion` sobre `openmaptiles/building`, visibles al inclinar (botón 3D o modo "seguir camión").
+- **Edificios 3D**: `fill-extrusion` sobre `openmaptiles/building` (7 m si OSM no trae altura, tono más oscuro a más altura), luz lateral y cielo con niebla de horizonte; visibles al inclinar (botón 3D o modo "seguir camión", cámara de persecución a 66°).
 - **Avisos**: tarjeta negra (blanca en oscuro) con ícono de color, `aria-live`, máximo 3, 4.8 s.
 - **Estados**: esqueleto con brillo mientras carga la ruta, botón principal deshabilitado con "Calculando ruta…", estado vacío cuando nadie llega al 60 %.
 
