@@ -14,6 +14,7 @@
     <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.css">
     <script src="https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.js"></script>
     <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+    <script src="../recursos/js/camion3d.js"></script>
     <style>
         :root {
             --ink: #0b0b0c;
@@ -1225,6 +1226,16 @@
         }
 
         .base-pin {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .base-pin .pin-tallo {
+            height: 14px;
+        }
+
+        .base-cuadro {
             width: 36px;
             height: 36px;
             border-radius: 11px;
@@ -1813,60 +1824,15 @@
         const baseEl = document.createElement('div');
         baseEl.className = 'base-pin';
         baseEl.title = BASE.addr;
-        baseEl.innerHTML = '<span class="ms">warehouse</span>';
-        new maplibregl.Marker({ element: baseEl }).setLngLat([BASE.lng, BASE.lat]).addTo(map);
+        baseEl.innerHTML = '<span class="base-cuadro"><span class="ms">warehouse</span></span><span class="pin-tallo"></span><span class="pin-pie"></span>';
+        new maplibregl.Marker({ element: baseEl, anchor: 'bottom' }).setLngLat([BASE.lng, BASE.lat]).addTo(map);
         const yoEl = document.createElement('div');
         yoEl.className = 'yo';
         yoEl.title = 'Tu ubicación (demo)';
         const yoMk = new maplibregl.Marker({ element: yoEl }).setLngLat([YO.lng, YO.lat]);
 
-        // Camión en 3D: piezas extruidas (caja, cabina, parabrisas, llantas) que giran con la calle.
-        // Escala exagerada al alejarse para que siempre se distinga en la presentación.
-        const camion = (() => {
-            // [x izq/der, y atrás/adelante] en metros, base, altura, color
-            const PIEZAS = [
-                { x: [-3.3, -2.3], y: [-6.6, -4.4], b: 0, h: 1.7, c: '#0b0b0c' },
-                { x: [2.3, 3.3], y: [-6.6, -4.4], b: 0, h: 1.7, c: '#0b0b0c' },
-                { x: [-3.3, -2.3], y: [4.6, 6.8], b: 0, h: 1.7, c: '#0b0b0c' },
-                { x: [2.3, 3.3], y: [4.6, 6.8], b: 0, h: 1.7, c: '#0b0b0c' },
-                { x: [-3, 3], y: [-8.4, 3.2], b: .9, h: 5.8, c: '#12b76a' },
-                { x: [-3.05, 3.05], y: [-6.2, -5.6], b: 5.8, h: 6.05, c: '#0a7f49' },
-                { x: [-3.05, 3.05], y: [-3.2, -2.6], b: 5.8, h: 6.05, c: '#0a7f49' },
-                { x: [-3.05, 3.05], y: [-.2, .4], b: 5.8, h: 6.05, c: '#0a7f49' },
-                { x: [-2.8, 2.8], y: [3.7, 8.4], b: .9, h: 4.7, c: '#1b1d21' },
-                { x: [-2.5, 2.5], y: [7.9, 8.6], b: 2.9, h: 4.4, c: '#9fb3c8' },
-            ];
-            let pos = [BASE.lng, BASE.lat], rumbo = 0, visible = true;
-            const escala = () => Math.min(12, Math.max(2.4, 2.4 * 2 ** (17.3 - map.getZoom())));
-            function geo() {
-                if (!visible) return { type: 'FeatureCollection', features: [] };
-                const k = escala(), kh = Math.min(k, 3.2), t = rumbo * Math.PI / 180, lat = pos[1] * Math.PI / 180;
-                const fx = [Math.sin(t), Math.cos(t)], rx = [Math.cos(t), -Math.sin(t)];   // adelante y derecha (este, norte)
-                const aGeo = (x, y) => {
-                    const e = (x * rx[0] + y * fx[0]) * k, n = (x * rx[1] + y * fx[1]) * k;
-                    return [pos[0] + e / (111320 * Math.cos(lat)), pos[1] + n / 110540];
-                };
-                const piezas = PIEZAS.map(q => ({
-                    type: 'Feature', properties: { c: q.c, b: q.b * kh, h: q.h * kh },
-                    geometry: { type: 'Polygon', coordinates: [[aGeo(q.x[0], q.y[0]), aGeo(q.x[1], q.y[0]), aGeo(q.x[1], q.y[1]), aGeo(q.x[0], q.y[1]), aGeo(q.x[0], q.y[0])]] }
-                }));
-                const sombra = { type: 'Feature', properties: { sombra: true }, geometry: { type: 'Polygon', coordinates: [[aGeo(-3.8, -9.2), aGeo(3.8, -9.2), aGeo(3.8, 9.2), aGeo(-3.8, 9.2), aGeo(-3.8, -9.2)]] } };
-                return { type: 'FeatureCollection', features: [sombra, ...piezas] };
-            }
-            function pintar() { const src = map.getSource('camion'); if (src) src.setData(geo()); }
-            map.on('zoom', pintar);
-            return {
-                agregarCapas() {
-                    if (map.getSource('camion')) return;
-                    map.addSource('camion', { type: 'geojson', data: geo() });
-                    map.addLayer({ id: 'camion-sombra', type: 'fill', source: 'camion', filter: ['has', 'sombra'], paint: { 'fill-color': '#000', 'fill-opacity': .16 } });
-                    map.addLayer({ id: 'camion-3d', type: 'fill-extrusion', source: 'camion', filter: ['!', ['has', 'sombra']], paint: { 'fill-extrusion-color': ['get', 'c'], 'fill-extrusion-base': ['get', 'b'], 'fill-extrusion-height': ['get', 'h'], 'fill-extrusion-opacity': 1, 'fill-extrusion-vertical-gradient': false } });
-                },
-                set(p, r) { pos = p; if (r !== undefined) rumbo = r; pintar(); return this; },
-                getLngLat() { return { lng: pos[0], lat: pos[1] }; },
-                mostrar(v) { visible = v; pintar(); },
-            };
-        })();
+        // Camión en 3D (recursos/js/camion3d.js): gira con la calle y conserva su forma en cualquier zoom.
+        const camion = crearCamion3D(map, { id: 'camion', pos: [BASE.lng, BASE.lat] });
 
         // ═══════════════════ OPTIMIZACIÓN ═══════════════════
         const PUNTOS = [BASE, ...C];
