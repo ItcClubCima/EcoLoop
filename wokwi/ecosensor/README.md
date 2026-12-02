@@ -58,9 +58,10 @@ Simulación del bote inteligente de EcoLoop en [Wokwi](https://wokwi.com), un si
 ## Verlo en el dashboard municipal
 
 1. Abre `paginas/prototipo-dashboard.html` (o el sitio en GitHub Pages) **mientras la simulación de Wokwi está corriendo**.
-2. La barra inferior pasa de "Conectando…" a **"En vivo · EcoSensor EL-001"**. El contenedor de *Av. Emiliano Zapata #789* muestra la etiqueta **EN VIVO**.
-3. Cambia la distancia del HC-SR04 en Wokwi: en unos 5 s cambia el color del contenedor en el mapa y **la ruta optimizada se recalcula sola** (km, litros de diésel y CO₂).
-4. Haz un depósito válido (NFC → abrir → bajar distancia → cerrar): aparece un aviso en el dashboard y suben los puntos en la vista *Ciudadano*.
+2. La tarjeta del sensor, arriba del panel, pasa de "Esperando al sensor" a **"En vivo"** (punto verde). El contenedor de *Av. Emiliano Zapata #789* aparece en el mapa con un anillo verde.
+3. Cambia la distancia del HC-SR04 en Wokwi: en unos 5 s cambia el contenedor en el mapa y **la ruta optimizada se recalcula sola** (km, litros de diésel y CO₂). Si entra o sale de la ruta, aparece el aviso "Ruta recalculada".
+4. Pulsa **Iniciar recorrido**: el camión sale de la base, se detiene en cada parada ("Recolectando…") y deja el contenedor en 0 %. Con el botón de navegación (a la derecha) la cámara sigue al camión en 3D. Cuando vacíe el contenedor en vivo, sube la distancia del sensor a 90 cm en Wokwi para reflejarlo.
+5. Haz un depósito válido (NFC → abrir → bajar distancia → cerrar): aparece el aviso "+15 puntos" y suben los puntos en la vista *Ciudadano*.
 
 Tip para la presentación: pon Wokwi y el dashboard lado a lado en la pantalla.
 

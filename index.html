@@ -354,7 +354,7 @@
         }
 
         .cadena li:last-child::before {
-            background: var(--green-fill);
+            background: var(--green);
         }
 
         .cadena li:not(:last-child)::after {
@@ -853,7 +853,7 @@
             <a class="icono-btn" id="visor-abrir" href="#" target="_blank" rel="noopener" title="Abrir en una pestaña nueva" aria-label="Abrir en una pestaña nueva"><span class="ms">open_in_new</span></a>
             <button class="icono-btn" id="visor-cerrar" title="Cerrar" aria-label="Cerrar"><span class="ms">close</span></button>
         </div>
-        <div class="visor-cuerpo"><img id="visor-img" alt=""></div>
+        <div class="visor-cuerpo" id="visor-cuerpo"></div>
     </dialog>
 
     <script>
@@ -884,9 +884,10 @@
         function abrirVisor(e) {
             document.getElementById('visor-titulo').textContent = e.titulo;
             document.getElementById('visor-abrir').href = e.imagen;
-            const img = document.getElementById('visor-img');
+            const img = new Image();
             img.src = e.imagen;
             img.alt = e.titulo;
+            document.getElementById('visor-cuerpo').replaceChildren(img);
             visor.showModal();
         }
         document.getElementById('visor-cerrar').onclick = () => visor.close();
