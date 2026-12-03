@@ -1493,7 +1493,7 @@
                     </ul>
                     <div class="acciones-ruta">
                         <button class="btn-sm" id="ver-fija" aria-pressed="false"><span class="ms">compare_arrows</span>Comparar con ruta fija</button>
-                        <a class="btn-sm" href="laboratorio-rutas.html" style="text-decoration:none"><span class="ms">science</span>Cómo se decide</a>
+                        <a class="btn-sm" href="laboratorio-rutas.html" style="text-decoration:none;color:inherit"><span class="ms">science</span>Cómo se decide</a>
                     </div>
                 </section>
 
@@ -2301,15 +2301,16 @@
         const sensorC = C.find(c => c.sensor === 'EL-001');
         function actualizarVivo() {
             const seg = Math.round((Date.now() - ultimoDato) / 1000);
-            let estado, txt, ayuda = '';
+            let estado, txt, ayuda = '', ayudaLink = false;
             if (!mqttConectado) { estado = 'offline'; txt = 'Sin conexión con el sensor'; ayuda = 'No se pudo conectar al servidor MQTT. El resto del mapa usa datos simulados.'; }
-            else if (!ultimoDato) { estado = 'conectando'; txt = datoRetenido ? 'Último dato recibido' : 'Esperando al sensor'; ayuda = 'Inicia la simulación en Wokwi: los datos llegan aquí cada 5 segundos.'; }
+            else if (!ultimoDato) { estado = 'conectando'; txt = datoRetenido ? 'Último dato recibido' : 'Esperando al sensor'; ayuda = 'Inicia la simulación en Wokwi: los datos llegan aquí cada 5 segundos.'; ayudaLink = true; }
             else if (seg <= 15) { estado = 'vivo'; txt = 'En vivo'; }
-            else { estado = 'sin-senal'; txt = 'Sin señal reciente'; ayuda = '¿Se detuvo la simulación en Wokwi?'; }
+            else { estado = 'sin-senal'; txt = 'Sin señal reciente'; ayuda = '¿Se detuvo la simulación en Wokwi?'; ayudaLink = true; }
             $('live').dataset.estado = estado;
             $('live-estado').textContent = txt;
             $('live-tiempo').textContent = ultimoDato ? (seg < 2 ? 'ahora' : `hace ${seg} s`) : '';
             $('live-ayuda').textContent = ayuda;
+            if (ayudaLink) $('live-ayuda').insertAdjacentHTML('beforeend', ' <a href="https://wokwi.com/projects/482332722512876545" target="_blank" rel="noopener" style="color:inherit;font-weight:600">Abrir Wokwi</a>');
             if (sensorC.vivo) {
                 $('live-pct').textContent = sensorC.pct;
                 $('live-barra').style.width = sensorC.pct + '%';

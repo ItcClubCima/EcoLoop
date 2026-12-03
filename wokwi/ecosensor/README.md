@@ -2,6 +2,8 @@
 
 Simulación del bote inteligente de EcoLoop en [Wokwi](https://wokwi.com), un simulador de electrónica que corre en el navegador. El ESP32 ejecuta el **mismo programa** que llevaría el bote real.
 
+**Proyecto en Wokwi, listo para correr:** <https://wokwi.com/projects/482332722512876545> (abre el enlace y presiona ▶).
+
 ## Archivos
 
 | Archivo | Qué es |
@@ -10,7 +12,7 @@ Simulación del bote inteligente de EcoLoop en [Wokwi](https://wokwi.com), un si
 | `diagram.json` | El circuito: componentes y cableado |
 | `libraries.txt` | Librerías que Wokwi instala solo |
 
-## Cómo abrirlo en Wokwi
+## Cómo armarlo desde cero en Wokwi
 
 1. Entra a <https://wokwi.com>, inicia sesión y crea un proyecto nuevo de **ESP32** (plantilla "ESP32").
 2. En la pestaña `sketch.ino`, borra todo y pega el contenido de `sketch.ino`.

@@ -93,7 +93,7 @@ python -m http.server 8000
 Si el dashboard se abre con doble clic, funciona igual pero con el mapa de respaldo (OpenFreeMap).
 - Supuestos: 0.4 L de diesel por km del camion recolector, 2.68 kg de CO2 por litro y ubicacion de la base de recoleccion.
 
-Los otros 5 contenedores del mapa son simulados. Guia completa en `wokwi/ecosensor/README.md`.
+Los otros 5 contenedores del mapa son simulados. Simulacion lista para correr: https://wokwi.com/projects/482332722512876545 · Guia completa en `wokwi/ecosensor/README.md`.
 
 ## Fuentes
 
